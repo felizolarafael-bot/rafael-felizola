@@ -2,10 +2,10 @@
  "scope": "Retorno acumulado no ano da conta inteira contra o SPY. Só porcentagens.",
  "period": {
   "start": "2025-12-31",
-  "end": "2026-11-25"
+  "end": "2026-11-27"
  },
- "ytd_account_pct": 77.23,
- "ytd_spy_pct": 5.94,
+ "ytd_account_pct": 68.31,
+ "ytd_spy_pct": 7.63,
  "series": [
   {
    "date": "2025-12-31",
@@ -1146,6 +1146,11 @@
    "date": "2026-11-25",
    "account_pct": 77.23,
    "spy_pct": 5.94
+  },
+  {
+   "date": "2026-11-27",
+   "account_pct": 68.31,
+   "spy_pct": 7.63
   }
  ],
  "method": {
@@ -1160,5 +1165,5 @@
   "2026-08-31"
  ],
  "external_flow_days": 9,
- "last_updated": "2026-11-27T23:30:06-03:00"
+ "last_updated": "2026-11-30T07:30:12-03:00"
 }
