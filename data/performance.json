@@ -3,14 +3,14 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-11-27",
-  "margin_data_through": "2026-11-27"
+  "end": "2026-11-30",
+  "margin_data_through": "2026-11-30"
  },
- "ytd_return_on_margin_pct": 117.56,
- "ytd_closed_trades": 183,
- "ytd_win_rate_pct": 61.2,
- "ytd_kelly_pct": 27.94,
- "ytd_payoff": 1.166,
+ "ytd_return_on_margin_pct": 114.13,
+ "ytd_closed_trades": 184,
+ "ytd_win_rate_pct": 60.87,
+ "ytd_kelly_pct": 27.08,
+ "ytd_payoff": 1.158,
  "method": {
   "name": "P&L fechado sobre margem utilizada",
   "numerator": "Soma do P&L líquido dos trades fechados no período, pela data de fechamento, já com comissões e taxas. Calculado pelo TT Journal (1 trade = ciclo completo no ativo; cada rolagem fecha um trade e abre outro) a partir das transações oficiais da conta.",
@@ -73,17 +73,16 @@
   },
   {
    "month": "2026-11",
-   "return_on_margin_pct": 10.39,
-   "closed_trades": 25
+   "return_on_margin_pct": 7.98,
+   "closed_trades": 26
   }
  ],
  "notes": [
-  "Novembro está parcial.",
   "Win rate = trades fechados com P&L positivo ÷ total de trades fechados.",
   "Resultados passados não garantem resultados futuros."
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-11-30T07:30:07-03:00",
+ "last_updated": "2026-11-30T23:30:03-03:00",
  "timezone": "America/Fortaleza"
 }
