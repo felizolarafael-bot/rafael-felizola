@@ -581,7 +581,7 @@ a:hover { color: var(--focus); }
 .rescal-arrow:hover:not(:disabled){background:var(--gold-dim)}
 .rescal-arrow:disabled{opacity:.3;cursor:default}
 .rescal-arrow:focus-visible,.rescal-d:focus-visible,.rescal-li:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rescal-tiles{max-width:28rem;margin-bottom:1rem}
+.rescal-tiles{max-width:none;margin-bottom:1rem;grid-template-columns:repeat(3,minmax(0,1fr))}
 .rescal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:4px}
 .rescal-h{padding:.25rem .4rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:left}
 .rescal-h.is-off{color:var(--text-dim)}
@@ -613,5 +613,5 @@ a:hover { color: var(--focus); }
 .rescal-empty{padding:.6rem;color:var(--text-muted);font-size:.9rem}
 .card .rescal-hint{margin:.75rem 0 0;font-size:.78rem;color:var(--text-dim)}
 .card .rescal-foot{margin:.35rem 0 0;font-size:.78rem;color:var(--text-dim)}
-@media (max-width:640px){.rescal-grid{display:none}.rescal-list{display:block}.rescal{padding:1.25rem 1rem}.rescal-month{min-width:0}}
+@media (max-width:640px){.rescal-grid{display:none}.rescal-list{display:block}.rescal{padding:1.25rem 1rem}.rescal-month{min-width:0}.rescal-tiles{grid-template-columns:1fr}}
 .tr-daybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:-.5rem 0 1rem;padding:.55rem .8rem;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--gold-dim);font-size:.9rem;color:var(--text)}

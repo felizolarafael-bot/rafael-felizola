@@ -4,7 +4,7 @@
 // Regra: so mostra as porcentagens e contagens que estao no arquivo. Nada e calculado alem da soma da semana.
 (function () {
   "use strict";
-  var perf = null, closed = {}, pending = 2, failed = false, cur = null;
+  var perf = null, bench = null, closed = {}, pending = 3, failed = false, cur = null;
   var MONTHS = {
     pt: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
     en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -20,6 +20,30 @@
   function fmtPct(v) {
     if (num(v) === null) return "—";
     var s = Math.abs(v).toFixed(2); if (lang() === "pt") s = s.replace(".", ",");
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + s + "%";
+  }
+  // Mesmo cálculo e arredondamento da barra "Mês a mês" em performance.js (monthlyFrom + fmtPct, 1 casa).
+  // (1 + account_pct do último dia do mês) ÷ (1 + account_pct do último dia do mês anterior) − 1.
+  // O 1º ponto da série (31/12 do ano anterior) é só a base, não é um mês. Não é "account_pct / prev - 1".
+  function monthlyFrom(series) {
+    var ends = {}, order = [];
+    series.forEach(function (p) { var m = p.date.slice(0, 7); if (!(m in ends)) order.push(m); ends[m] = p; });
+    var out = [], prevA = null, prevS = null;
+    order.forEach(function (m) {
+      var p = ends[m];
+      if (prevA === null) { prevA = p.account_pct; prevS = p.spy_pct; return; }
+      out.push({
+        month: m,
+        acc: ((1 + p.account_pct / 100) / (1 + prevA / 100) - 1) * 100,
+        spy: ((1 + p.spy_pct / 100) / (1 + prevS / 100) - 1) * 100
+      });
+      prevA = p.account_pct; prevS = p.spy_pct;
+    });
+    return out;
+  }
+  function fmtPctBar(v) {
+    if (num(v) === null) return "—";
+    var s = Math.abs(v).toFixed(1); if (lang() === "pt") s = s.replace(".", ",");
     return (v > 0 ? "+" : v < 0 ? "−" : "") + s + "%";
   }
   function cls(v) { return v > 0 ? "pos" : v < 0 ? "neg" : ""; }
@@ -66,6 +90,11 @@
     perf.daily.forEach(function (x) { if (String(x.date).slice(0, 7) === cur) byDay[x.date] = x; });
     var mrow = (perf.monthly || []).filter(function (m) { return m.month === cur; })[0] || {};
     var mv = num(mrow.return_on_margin_pct), mt = typeof mrow.closed_trades === "number" ? mrow.closed_trades : null;
+    var acc = null;
+    if (bench && Array.isArray(bench.series) && bench.series.length > 1) {
+      var monthsAcc = monthlyFrom(bench.series);
+      for (var i = 0; i < monthsAcc.length; i++) if (monthsAcc[i].month === cur) acc = num(monthsAcc[i].acc);
+    }
 
     // semanas de domingo a sabado que cobrem o mes; so os dias do mes mostrado entram (a soma das semanas da o mes)
     var first = new Date(Date.UTC(y, mo, 1)), last = new Date(Date.UTC(y, mo + 1, 0));
@@ -111,7 +140,8 @@
         '<button type="button" class="rescal-arrow" data-go="1" aria-label="' + esc(tr("rescal.next")) + '"' + (idx >= list.length - 1 ? " disabled" : "") + ">›</button></div></div>" +
       '<div class="perf-tiles rescal-tiles">' +
         '<div class="perf-tile"><span class="perf-tile-v' + (mv === null || !cls(mv) ? "" : " " + cls(mv)) + '">' + fmtPct(mv) + '</span><span class="perf-tile-l">' + esc(tr("rescal.mret")) + "</span></div>" +
-        '<div class="perf-tile"><span class="perf-tile-v">' + (mt === null ? "—" : mt) + '</span><span class="perf-tile-l">' + esc(tr("rescal.mtrades")) + "</span></div></div>" +
+        '<div class="perf-tile"><span class="perf-tile-v">' + (mt === null ? "—" : mt) + '</span><span class="perf-tile-l">' + esc(tr("rescal.mtrades")) + "</span></div>" +
+        '<div class="perf-tile"><span class="perf-tile-v' + (acc === null || !cls(acc) ? "" : " " + cls(acc)) + '">' + fmtPctBar(acc) + '</span><span class="perf-tile-l">' + esc(tr("rescal.macc")) + "</span></div></div>" +
       '<div class="rescal-grid">' + head + cells + "</div>" +
       '<ul class="rescal-list">' + (mlist || '<li class="rescal-empty">' + esc(tr("rescal.empty")) + "</li>") + "</ul>" +
       '<p class="rescal-hint">' + esc(tr("rescal.hint")) + "</p>" +
@@ -142,4 +172,7 @@
     .then(function (j) {
       (j.events || []).forEach(function (e) { if (e.k === "closed" && e.t) closed[String(e.t).slice(0, 10)] = true; });
     }).catch(function () {}).then(done);
+  fetch("data/benchmark.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) { bench = j; }).catch(function () { bench = null; }).then(done);
 })();
