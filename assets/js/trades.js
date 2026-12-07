@@ -5,6 +5,7 @@
   var PAGE = 5, STEP = 20;
   var AUDIT_URL = window.RF_AUDIT_URL || "";   // definido em main.js
   var data = null, failed = false, filter = "all", shown = PAGE;
+  var day = null;   // 07/12/2026: dia escolhido no Calendario de resultados (rescal.js); null = todos
 
   function lang() { return (document.documentElement.lang || "pt").indexOf("pt") === 0 ? "pt" : "en"; }
   function tr(k) { var d = (window.I18N || {})[lang()] || {}; return d[k] || k; }
@@ -39,7 +40,7 @@
     if (!data || !Array.isArray(data.trades)) return;
 
     var all = data.trades;
-    var list = all.filter(function (t) { return filter === "all" || (filter === "win" ? t.win : !t.win); });
+    var list = all.filter(function (t) { return (filter === "all" || (filter === "win" ? t.win : !t.win)) && (!day || t.closed === day); });
     var visible = list.slice(0, shown);
     var wins = all.filter(function (t) { return t.win; }).length;
     var hasRefund = all.some(function (t) { return t.refund; });
@@ -67,8 +68,11 @@
     var summary = esc(tr("tr.showing")) + " " + visible.length + " " + esc(tr("tr.of")) + " " + list.length + " · " +
       fmtN(all.length) + " " + esc(tr("tr.count")) + ", " + wins + " " + esc(tr("tr.winrate")) + " (" + pct(wins, all.length) + "%)";
 
+    var dayBar = day
+      ? '<div class="tr-daybar"><span>' + esc(tr("tr.dayFilter")) + " " + fmtDate(day) + " · " + list.length + " " + esc(tr(list.length === 1 ? "rescal.trade" : "rescal.trades")) + '</span><button type="button" class="tr-chip tr-dayclear">' + esc(tr("tr.showAll")) + "</button></div>"
+      : "";
     root.innerHTML =
-      '<div class="tr-bar"><div class="tr-chips" role="group">' + chips + '</div><p class="tr-summary">' + summary + "</p></div>" +
+      '<div class="tr-bar"><div class="tr-chips" role="group">' + chips + '</div><p class="tr-summary">' + summary + "</p></div>" + dayBar +
       table + more +
       '<p class="tr-foot">' + esc(tr("tr.upto")) + ": " + (data.last_closed ? fmtDate(data.last_closed) : "—") + "</p>" +
       '<details class="perf-method tr-notes"><summary>' + esc(tr("tr.notes")) + "</summary>" +
@@ -78,12 +82,19 @@
   }
 
   document.addEventListener("click", function (e) {
+    var clr = e.target.closest && e.target.closest(".tr-dayclear");
+    if (clr) { day = null; shown = PAGE; render(); return; }
     var chip = e.target.closest && e.target.closest(".tr-chip");
     if (chip) { filter = chip.getAttribute("data-f"); shown = PAGE; render(); return; }
     var more = e.target.closest && e.target.closest(".tr-more");
     if (more) { shown = more.getAttribute("data-more") === "1" ? shown + STEP : PAGE; render(); }
   });
   document.addEventListener("langchange", render);
+  // clique num dia do Calendario de resultados: mostra so os trades fechados naquele dia
+  document.addEventListener("rescal:day", function (e) {
+    if (!e.detail) return;
+    day = String(e.detail).slice(0, 10); filter = "all"; shown = 1000; render();
+  });
   fetch("data/trades-fechados.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) { data = j; render(); })

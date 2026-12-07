@@ -567,3 +567,51 @@ a:hover { color: var(--focus); }
 .about-facts>div:nth-child(3){border-bottom-left-radius:var(--radius)}.about-facts>div:nth-child(4){border-bottom-right-radius:var(--radius)}
 .about-facts .info{position:static}
 .about-facts .info::after{left:0;right:0;width:auto;transform:none;bottom:calc(100% + 8px)}
+
+/* 07/12/2026: Calendario de resultados (rescal.js) — classes proprias .rescal-*, separadas da Agenda dos EUA (.cal-*) */
+.perf-grid .rescal{grid-column:1/-1}
+.rescal{border-color:var(--accent-line)}
+.rescal:hover{transform:none}
+.rescal-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin-bottom:.9rem}
+.card .rescal-title{position:relative;margin:0}
+.rescal-title .info::after{left:0;right:auto;transform:none;width:min(320px,calc(100vw - 4rem))}
+.rescal-nav{display:flex;align-items:center;gap:.6rem}
+.rescal-month{min-width:9.5rem;text-align:center;font-weight:600;color:var(--text)}
+.rescal-arrow{width:2rem;height:2rem;border-radius:999px;border:1px solid var(--accent-line);background:transparent;color:var(--gold);font:inherit;font-size:1.2rem;line-height:1;cursor:pointer}
+.rescal-arrow:hover:not(:disabled){background:var(--gold-dim)}
+.rescal-arrow:disabled{opacity:.3;cursor:default}
+.rescal-arrow:focus-visible,.rescal-d:focus-visible,.rescal-li:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rescal-tiles{max-width:28rem;margin-bottom:1rem}
+.rescal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:4px}
+.rescal-h{padding:.25rem .4rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:left}
+.rescal-h.is-off{color:var(--text-dim)}
+.rescal-h-wk{color:var(--gold-soft)}
+.rescal-d,.rescal-w{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-height:4.6rem;padding:.4rem .5rem;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:rgba(255,255,255,.02);font:inherit;color:var(--text);text-align:left}
+.rescal-d.is-out{background:transparent;border-color:transparent}
+.rescal-d.is-off{background:rgba(255,255,255,.008);color:var(--text-dim)}
+.rescal-d.has{cursor:pointer}
+.rescal-d.is-pos{background:rgba(63,179,127,.12);border-color:rgba(63,179,127,.35)}
+.rescal-d.is-neg{background:rgba(229,103,91,.12);border-color:rgba(229,103,91,.35)}
+.rescal-d.has:hover{filter:brightness(1.25)}
+.rescal-w{background:rgba(201,162,39,.06);border-color:rgba(201,162,39,.2)}
+.rescal-n{font-size:.75rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.rescal-d.is-off .rescal-n{color:var(--text-dim)}
+.rescal-hol{display:block;font-size:.62rem;color:var(--text-dim)}
+.rescal-wr{font-size:.72rem;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+.rescal-v{font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.rescal-v.pos{color:var(--pos)}.rescal-v.neg{color:var(--neg)}
+.rescal-t{font-size:.72rem;color:var(--text-muted)}
+.rescal-list{display:none;margin:0;padding:0;list-style:none}
+.rescal-list ul{margin:0;padding:0;list-style:none}
+.rescal-li-wk{margin:0 0 .75rem}
+.rescal-li-h{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:baseline;padding:.45rem .6rem;background:rgba(201,162,39,.06);border:1px solid rgba(201,162,39,.2);border-radius:var(--radius-sm)}
+.rescal-li{display:grid;grid-template-columns:1fr auto 4.5rem;gap:.6rem;align-items:baseline;width:100%;margin-top:4px;padding:.55rem .6rem;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:rgba(255,255,255,.02);font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.rescal-li.is-pos{background:rgba(63,179,127,.12);border-color:rgba(63,179,127,.35)}
+.rescal-li.is-neg{background:rgba(229,103,91,.12);border-color:rgba(229,103,91,.35)}
+.rescal-li .rescal-t{text-align:right}
+.rescal-li-d{font-size:.85rem;color:var(--text)}
+.rescal-empty{padding:.6rem;color:var(--text-muted);font-size:.9rem}
+.card .rescal-hint{margin:.75rem 0 0;font-size:.78rem;color:var(--text-dim)}
+.card .rescal-foot{margin:.35rem 0 0;font-size:.78rem;color:var(--text-dim)}
+@media (max-width:640px){.rescal-grid{display:none}.rescal-list{display:block}.rescal{padding:1.25rem 1rem}.rescal-month{min-width:0}}
+.tr-daybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:-.5rem 0 1rem;padding:.55rem .8rem;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--gold-dim);font-size:.9rem;color:var(--text)}
