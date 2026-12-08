@@ -2,41 +2,49 @@
 
 Site pessoal de Rafael Felizola, trader. Bilíngue (PT/EN), estático, publicado no GitHub Pages.
 
+## Fonte oficial e como uma mudança entra no ar (desde 08/12/2026)
+
+Este repositório é a **fonte oficial** do site (decisão do Rafael, 08/12/2026). A pasta `My Site` no Google Drive é cópia.
+
+1. Toda mudança entra por **pull request**, nunca direto no `main`. O ramo se chama `grok/<assunto>` ou `claude/<assunto>`, e o título do PR é "SITE-NNN — assunto".
+2. A **conferência automática** (`.github/workflows/conferencia.yml`) roda sozinha em todo PR:
+   - os dados de `data/` não podem ter dinheiro, conta nem posição;
+   - os testes precisam passar;
+   - a página não pode ter erro, texto sem tradução nem link quebrado;
+   - os prints em 1280 e 390 px, PT e EN, ficam anexados ao PR.
+3. O **Claude** (auditor) confere o PR e comenta "aprovado pelo auditor" ou "devolvido — motivo".
+4. O **Rafael** aprova e faz o merge. O site é atualizado em 1 a 2 minutos. Para voltar atrás, basta reverter o PR.
+
+Exceção temporária: a atualização dos números (`data/*.json`) ainda é enviada pelo PC do Rafael às 23:30 e às 07:30, até o robô do GitHub assumir (etapa 4).
+
 ## Regras do projeto
 
-- Rendimentos **só em porcentagem**. Nunca valores em dólar, saldo ou tamanho de posição.
-- **Fidelidade total aos dados**: nenhum número de rendimento, GEX, POP, ATR etc. é inventado ou calculado no site.
-- O aviso **"Resultados passados não garantem resultados futuros. Não é recomendação de investimento."** aparece no rodapé de todas as páginas e na seção Rendimentos.
-- Construção aos poucos, uma parte por vez, com pré-visualização antes de seguir.
+- Rendimentos **só em porcentagem**. Nunca valores em dólar, saldo, preço, strike, tamanho de posição ou número de conta. O repositório é **público**: dados brutos da corretora (`tx_raw.json`, `margem_eod.json`) e credenciais nunca entram aqui (ver `.gitignore`).
+- **Fidelidade total aos dados:** nenhum número é inventado ou calculado à mão. Tudo sai dos scripts a partir da tastytrade (somente leitura).
+- **Mercado Financeiro** é nome próprio: sempre com as iniciais maiúsculas.
+- O aviso **"Resultados passados não garantem resultados futuros. Não é recomendação de investimento."** aparece no rodapé e em Rendimentos.
 
 ## Estrutura
 
 ```
-index.html                 página única (seções abaixo)
-assets/css/style.css       visual: fundo #0a0e14, dourado #c9a227, DM Sans + JetBrains Mono
-assets/js/main.js          textos PT/EN (window.I18N), troca de idioma, menu mobile
-assets/js/performance.js   desenha Rendimentos a partir de data/performance.json
-data/performance.json      dados reais (gerado pelo TT Journal) — único arquivo a atualizar
-gex/index.html             Mercúrio (painel de GEX do MyGex) — lê gex/data/atual.json
-gex/data/atual.json        última rodada do MyGex (gravada pelo bot)
-scripts/gerar_performance.py     gera o performance.json pelo TT Journal (com --api baixa da tastytrade)
-scripts/validate_performance.py  valida o performance.json antes de publicar
-scripts/atualizar-mercurio.ps1   roda o MyGex e entrega o atual.json ao site (via Google Drive)
-scripts/teste_mercurio.py        teste do Mercúrio sem credenciais (refaz a última rodada pela coleta gravada)
-BOT.md                     instruções para o Grok bot (rendimentos e GEX)
-.nojekyll                  GitHub Pages serve os arquivos como estão
+index.html                  página única (Início, Sobre, Mercados, Rendimentos, Operações, Mercúrio, Agenda dos EUA, Artigos, Contato)
+assets/css/style.css        visual: fundo #0a0e14, dourado #c9a227, DM Sans + JetBrains Mono
+assets/js/main.js           textos PT/EN (window.I18N), troca de idioma, menu
+assets/js/performance.js    card de Rendimentos (data/performance.json)
+assets/js/benchmark.js      conta inteira × S&P 500 (data/benchmark.json)
+assets/js/rescal.js         calendário de resultados em % (campo daily do performance.json)
+assets/js/trades.js         Operações (data/trades-fechados.json)
+assets/js/calendario.js     Agenda dos EUA (data/agenda-eua.json, fontes oficiais)
+assets/js/insights.js       artigos
+data/*.json                 só porcentagens e contagens (gerados pelos scripts)
+m/b5197432b58d/             Mercúrio (painel de GEX), gravado pela rodada do GEX
+scripts/gerar_performance.py, gerar_trades.py, gerar_benchmark.py   geram os JSON de data/ (conta e credenciais só por variável de ambiente)
+scripts/validate_data.py, validate_performance.py                    conferem os JSON antes de publicar
+tools/journal-rebuild.py    cópia da regra de contagem de trades do TT Journal (JOURNAL_ROLAGEM=1: cada rolagem é um trade novo)
+tools/prints.py             prints do site para a conferência
+tests/                      testes (dados fictícios; nunca dados reais da corretora)
+.github/                    conferência automática e CODEOWNERS (aprovação do Rafael)
 ```
-
-## Seções
-
-1. **Início** (`#hero`): eyebrow "Especulação financeira", tagline, botão principal "Mercúrio".
-2. **Sobre** (`#about`): bio adiada (selo "Bio completa em breve").
-3. **Mercados** (`#markets`): "Onde especulo" — Opções (US), Ações & ETFs, Futuros.
-4. **Rendimentos** (`#performance`): acumulado do ano sobre a margem utilizada, trades fechados, taxa de acerto, gráfico mês a mês, "Como é calculado".
-5. **Insights** (`#insights`): textos de exemplo marcados como "Amostra".
-6. **Contato** (`#contact`): e-mail provisório.
-7. **Mercúrio (Gestor de GEX)** (`gex/`).
-8. **Área do aluno**: botão no topo que leva ao servidor Discord JRBFT (`window.SITE.studentUrl` em `assets/js/main.js`; vazio = leva a Contato).
 
 ## Contrato do `data/performance.json`
 
@@ -58,15 +66,12 @@ Se o arquivo não carregar, a seção mostra "Dados indisponíveis no momento" (
 
 ## Onde roda
 
-O projeto é desenvolvido aqui e copiado para o Grok bot do Rafael, que executa duas tarefas: atualizar `data/performance.json` (TT Journal) e atualizar `gex/` (MyGex). Ver `BOT.md`.
+- **Site no ar:** GitHub Pages, a partir do ramo `main` (raiz). Endereço: https://felizolarafael-bot.github.io/rafael-felizola/
+- **Números (`data/*.json`):** hoje gerados pelo PC do Rafael (tarefa "TT Rendimentos Site Manha", 23:30 e 07:30 de Fortaleza, dias úteis). Na etapa 4, passam ao GitHub Actions, com uma semana rodando em paralelo para conferência.
+- **Mercúrio (`m/`):** gravado pela rodada do GEX (projeto GEX - Mercúrio).
 
-## Publicação
+## Pendente (plano de 08/12/2026)
 
-- Repo: `felizolarafael-bot/rafael-felizola` (privado até o site ficar pronto).
-- Depois: tornar público e ativar Pages em **Settings → Pages → Deploy from branch → main / (root)**.
-
-## Pendente
-
-- Bio, e-mail definitivo de contato, textos reais de Insights.
-- Atualização automática dos rendimentos (TT Journal, dias úteis às 18:28).
-- Subir as mudanças ao GitHub e ativar o Pages.
+- Etapa 4: números gerados pelo GitHub Actions (credenciais da tastytrade nos segredos do repositório, cadastradas pelo Rafael).
+- Etapa 5: alerta no Discord quando os dados não forem atualizados.
+- Etapa 6: GEX - Mercúrio em repositório privado próprio.

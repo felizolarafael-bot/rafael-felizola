@@ -1,0 +1,29 @@
+# Repositório PÚBLICO: nada com dinheiro, conta, posição, credencial ou rascunho interno.
+# Regra do Rafael (08/12/2026, TAREFA etapas 1-3). Conferido por scripts/validate_data.py em todo pull request.
+tx_raw.json
+margem_eod.json
+*navhist*
+*.xlsx
+*.xls
+*.csv
+diario_pos.json
+base_eod_*.json
+spy_dividendos.json
+.env
+*.env
+*token*
+*secret*
+*credencia*
+archive/
+consolidado-*.md
+BOT.md
+LEIA-ME.md
+RECADOS*.md
+ALERTA-SITE.txt
+*.log
+*.bak
+*.bak-*
+* (1).*
+__pycache__/
+.pytest_cache/
+prints/

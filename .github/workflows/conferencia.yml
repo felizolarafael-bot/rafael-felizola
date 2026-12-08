@@ -1,0 +1,50 @@
+# Conferência automática de todo pull request do site (decisão do Rafael 08/12/2026, etapas 1-3).
+# Se qualquer passo falhar, o PR fica vermelho e não pode ser mesclado (com a proteção do main ligada).
+name: Conferencia
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas
+        run: |
+          pip install pytest==8.3.3 playwright==1.48.0
+          python -m playwright install --with-deps chromium
+
+      - name: 1. Dados sem dinheiro, conta ou posicao
+        run: python scripts/validate_data.py data
+
+      - name: 2. Testes (dados ficticios + soma dos dias do calendario)
+        run: python -m pytest -q tests
+
+      - name: 3. Mercado Financeiro com iniciais maiusculas (so aviso)
+        run: |
+          if grep -n -I -E "[Mm]ercado financeiro" index.html assets/js/*.js; then
+            echo "::warning::'mercado financeiro' em minusculas: o certo e 'Mercado Financeiro' (regra do Rafael 27/11/2026)."
+          fi
+
+      - name: 4. Prints 1280 e 390 px, PT e EN
+        if: always()
+        run: python tools/prints.py prints
+
+      - name: Anexar os prints ao PR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prints-do-site
+          path: prints/
+          retention-days: 14
