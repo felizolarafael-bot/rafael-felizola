@@ -58,7 +58,7 @@
     var w = Math.round(wrap ? wrap.clientWidth : (r ? r.clientWidth - 48 : 720));
     w = Math.max(280, w || 720);
     var small = w < 520;
-    return small ? { W: w, H: Math.round(Math.max(240, Math.min(320, w * 0.78))), L: 54, R: 14, TOP: 14, B: 28, small: true }
+    return small ? { W: w, H: Math.round(Math.max(240, Math.min(320, w * 0.78))), L: 54, R: 40, TOP: 14, B: 28, small: true }
                  : { W: w, H: Math.round(Math.max(260, Math.min(340, w * 0.42))), L: 46, R: 142, TOP: 16, B: 30, small: false };
   }
   function ytdTxt() { var b = document.querySelector("#perf-root .perf-big"); return b ? b.textContent : "número grande"; }
@@ -84,15 +84,27 @@
     });
     function path(k) { return s.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p[k]).toFixed(1); }).join(""); }
     var last = s[n];
+    var FR = D.small ? 11 : 17;   // raio da foto (assets/img/foto-marca.png, 72×72, redonda)
     var ya = y(last.account_pct), ys = y(last.spy_pct);
     if (Math.abs(ya - ys) < 16) { if (ya < ys) { ya -= 8; ys += 8; } else { ya += 8; ys -= 8; } }
+    // foto do Rafael (pedidos dele 08/12/2026): no computador, em cima do nome "Conta +X%"; no celular, que não
+    // mostra os nomes, ao lado do fim da linha, ligada por um traço curto. Se não couber em cima, vai para baixo do nome.
+    var fx, fy, ligar = D.small;
+    if (D.small) { fx = x(n) + 10 + FR; fy = y(last.account_pct); }
+    else {
+      fx = x(n) + 10 + FR; fy = ya - 13 - FR;
+      if (fy - FR < 2) fy = ya + 10 + FR;
+    }
     return '<svg class="bm-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t().kicker + ": " + t().acc + " " + fmt(last.account_pct) + ", " + t().spy + " " + fmt(last.spy_pct)) + '">' +
       grid + ticks +
       '<path d="' + path("spy_pct") + '" fill="none" stroke="' + C_SPY + '" stroke-width="2" stroke-linejoin="round"/>' +
       '<path d="' + path("account_pct") + '" fill="none" stroke="' + C_ACC + '" stroke-width="2" stroke-linejoin="round"/>' +
+      (ligar ? '<line x1="' + x(n) + '" y1="' + y(last.account_pct) + '" x2="' + (fx - FR) + '" y2="' + fy + '" stroke="' + C_ACC + '" stroke-width="1.5" stroke-opacity=".6"/>' : "") +
       '<circle cx="' + x(n) + '" cy="' + y(last.account_pct) + '" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/>' +
+      '<g class="bm-foto" data-r="' + FR + '"><circle cx="' + fx + '" cy="' + fy + '" r="' + (FR + 2) + '" fill="#131920" stroke="' + C_ACC + '" stroke-width="2"/>' +
+      '<image href="assets/img/foto-marca.png" x="' + (fx - FR).toFixed(1) + '" y="' + (fy - FR).toFixed(1) + '" width="' + (2 * FR) + '" height="' + (2 * FR) + '" preserveAspectRatio="xMidYMid slice"/></g>' +
       '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
-      (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl">' + esc(t().short) + " " + fmt(last.account_pct) + "</text>" +
+      (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl bm-lbl-acc">' + esc(t().short) + " " + fmt(last.account_pct) + "</text>" +
       '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" class="bm-lbl">' + esc(t().spy) + " " + fmt(last.spy_pct) + "</text>") +
       '<g class="bm-hover" style="display:none"><line class="bm-cross" y1="' + TOP + '" y2="' + (H - B) + '"/>' +
       '<circle class="bm-ha" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/><circle class="bm-hs" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/></g>' +
@@ -102,6 +114,10 @@
 
   function wire(root, s, D) {
     var svg = root.querySelector(".bm-svg"), tip = root.querySelector(".bm-tip"), g = svg.querySelector(".bm-hover");
+    var lbl = svg.querySelector(".bm-lbl-acc"), foto = svg.querySelector(".bm-foto");
+    if (lbl && foto) {   // foto centralizada em cima do nome "Conta +X%" (pedido do Rafael 08/12/2026)
+      try { foto.setAttribute("transform", "translate(" + (lbl.getComputedTextLength() / 2 - (+foto.getAttribute("data-r"))).toFixed(1) + ",0)"); } catch (e) {}
+    }
     var hit = svg.querySelector(".bm-hit");
     var L = D.L, W = D.W, R = D.R, n = s.length - 1;
     function show(ev) {
