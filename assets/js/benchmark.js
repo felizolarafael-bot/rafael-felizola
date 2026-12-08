@@ -104,7 +104,7 @@
       '<g class="bm-foto" data-r="' + FR + '"><circle cx="' + fx + '" cy="' + fy + '" r="' + (FR + 2) + '" fill="#131920" stroke="' + C_ACC + '" stroke-width="2"/>' +
       '<image href="assets/img/foto-marca.png" x="' + (fx - FR).toFixed(1) + '" y="' + (fy - FR).toFixed(1) + '" width="' + (2 * FR) + '" height="' + (2 * FR) + '" preserveAspectRatio="xMidYMid slice"/></g>' +
       '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
-      (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl bm-lbl-acc">' + esc(t().short) + " " + fmt(last.account_pct) + "</text>" +
+      (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl bm-lbl-acc">' + fmt(last.account_pct) + "</text>" +
       '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" class="bm-lbl">' + esc(t().spy) + " " + fmt(last.spy_pct) + "</text>") +
       '<g class="bm-hover" style="display:none"><line class="bm-cross" y1="' + TOP + '" y2="' + (H - B) + '"/>' +
       '<circle class="bm-ha" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/><circle class="bm-hs" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/></g>' +
@@ -115,7 +115,7 @@
   function wire(root, s, D) {
     var svg = root.querySelector(".bm-svg"), tip = root.querySelector(".bm-tip"), g = svg.querySelector(".bm-hover");
     var lbl = svg.querySelector(".bm-lbl-acc"), foto = svg.querySelector(".bm-foto");
-    if (lbl && foto) {   // foto centralizada em cima do nome "Conta +X%" (pedido do Rafael 08/12/2026)
+    if (lbl && foto) {   // foto centralizada em cima do "+X%" da conta (sem o nome "Conta": pedido do Rafael 08/12/2026)
       try { foto.setAttribute("transform", "translate(" + (lbl.getComputedTextLength() / 2 - (+foto.getAttribute("data-r"))).toFixed(1) + ",0)"); } catch (e) {}
     }
     var hit = svg.querySelector(".bm-hit");
