@@ -1,13 +1,13 @@
 {
  "ok": true,
  "date": "2026-12-08",
- "sha256": "2b37018c48d1d1d0741d905fad1b5a4632ab37a40681fa43a2f921b7a88fc372",
+ "sha256": "56438ce0678c63882d3adbe3f220b0e1d85e49ecdbee47214e79cf5305af0257",
  "version": "2026.12.07-6",
- "generated_at": "2026-12-08T13:38:36-03:00",
+ "generated_at": "2026-12-08T14:35:28-03:00",
  "source": "MyGex (tastytrade API, gex_build.py)",
- "meta_ts": "2026-12-08T16:38:28Z",
- "mode": "full",
- "contratos": 14060,
+ "meta_ts": "2026-12-08T17:35:26Z",
+ "mode": "quick",
+ "contratos": 654,
  "tickers": [
   "SPY",
   "QQQ",
