@@ -12,7 +12,8 @@
       until: "até", pts: "p.p.", ahead: "acima do S&P 500", behind: "abaixo do S&P 500",
       m: { account: "Conta", flows: "Depósitos e saques", adjustments: "Acordo com a corretora", spy: "S&P 500 (SPY)", difference: "Diferença para o número acima" },
       audit: "Auditoria.", updated: "Atualizado em", source: "Fonte", methodLabel: "Método",
-      dataLink: "Ver os dados"
+      dataLink: "Ver os dados",
+      pause: "Trecho reto de 27/07 a 31/08/2026: em 28/07 a corretora encerrou posições da conta, cancelou esses encerramentos em 31/08 e houve um acordo com ela em 03/09 (está nos extratos de julho a setembro, em Operações). Nesse período o retorno da conta é zero, e o valor do acordo entra como dinheiro de fora, não como ganho."
     },
     en: {
       kicker: "Whole account × S&P 500 this year", acc: "My account", short: "Account", spy: "S&P 500",
@@ -22,7 +23,8 @@
       until: "through", pts: "pts", ahead: "ahead of the S&P 500", behind: "behind the S&P 500",
       m: { account: "Account", flows: "Deposits and withdrawals", adjustments: "Agreement with the broker", spy: "S&P 500 (SPY)", difference: "Difference from the number above" },
       audit: "Audit.", updated: "Updated", source: "Source", methodLabel: "Method",
-      dataLink: "View the data"
+      dataLink: "View the data",
+      pause: "Flat stretch from 07/27 to 08/31/2026: on 07/28 the broker closed positions in the account, reversed those closings on 08/31, and an agreement with the broker followed on 09/03 (shown in the July to September statements, under Trades). The account counts as zero return during that period, and the settlement amount enters as outside money, not as a gain."
     }
   };
   var METHOD_EN = {
@@ -169,6 +171,7 @@
         "</div>" +
         '<div class="bm-wrap">' + chart(s, D) + '<div class="bm-tip" hidden></div></div>' +
         '<p class="perf-sub">' + esc(t().sub) + "</p>" +
+        (data.adjusted_days ? '<p class="perf-sub bm-pause"><em>' + esc(t().pause) + "</em></p>" : "") +
         '<details class="perf-method"><summary>' + esc(t().table) + "</summary>" +
           '<div class="ins-tablewrap"><table class="ins-table bm-table"><thead><tr><th>' + esc(t().month) + "</th><th>" + esc(t().acc) + "</th><th>" + esc(t().spy) + "</th></tr></thead><tbody>" + trows + "</tbody></table></div>" +
           (function () {

@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=233037cea5">
+  <link rel="stylesheet" href="assets/css/style.css?v=74f2f22fe1">
   <link rel="icon" href="assets/img/favicon.ico?v=e6ac0f9904" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=fe10eb4a48">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=87b5f9a053">
@@ -188,6 +188,29 @@
         <div id="tr-root" class="tr">
           <p class="perf-empty" data-i18n="perf.loading">Carregando dados…</p>
         </div>
+        <div class="card ext" id="extratos">
+          <h3 data-i18n="ext.title">Confira você mesmo</h3>
+          <p data-i18n="ext.lead">Extratos mensais oficiais da corretora (tastytrade, custódia Apex Clearing), velados: sem número da conta, endereço, quantidades, preços, valores em dólar nem porcentagens. Ficam o nome do titular, as datas, compra (BOUGHT) ou venda (SOLD), o ativo, call ou put, vencimento e strike, e se a ordem abriu ou fechou a posição.</p>
+          <ul class="ext-list">
+            <li><a href="extratos/2025-12-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">12/2025</a></li>
+            <li><a href="extratos/2026-02-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">02/2026</a></li>
+            <li><a href="extratos/2026-03-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">03/2026</a></li>
+            <li><a href="extratos/2026-04-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">04/2026</a></li>
+            <li><a href="extratos/2026-05-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">05/2026</a></li>
+            <li><a href="extratos/2026-06-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">06/2026</a></li>
+            <li><a href="extratos/2026-07-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">07/2026</a></li>
+            <li><a href="extratos/2026-08-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">08/2026</a></li>
+            <li><a href="extratos/2026-09-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">09/2026</a></li>
+            <li><a href="extratos/2026-10-extrato-tastytrade-velado.pdf" target="_blank" rel="noopener">10/2026</a></li>
+          </ul>
+          <p class="ext-how" data-i18n="ext.howTitle" data-i18n-html><strong>Como conferir</strong></p>
+          <ol class="ext-steps">
+            <li data-i18n="ext.s1">Escolha um trade na lista acima e anote o ativo e as datas.</li>
+            <li data-i18n="ext.s2">Abra o extrato do mês e procure o ativo em "Buy / Sell Transactions": a abertura aparece como OPEN CONTRACT e o fechamento como CLOSING CONTRACT (ou OPTION EXPIRATION). Uma call ou put vendida abre com SOLD.</li>
+            <li data-i18n="ext.s3">O extrato pode mostrar a data um dia útil depois, porque registra a liquidação.</li>
+          </ol>
+          <p class="ext-note" data-i18n="ext.note">Os extratos provam que as operações existiram e quando. Os valores ficam ocultos, por isso o resultado em dinheiro de cada trade não aparece neles. Novembro entra quando a corretora fechar o extrato do mês. Janeiro de 2026 não está na lista porque não houve operações no mês.</p>
+        </div>
       </div>
     </section>
 
@@ -296,9 +319,9 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=1df438d615"></script>
+  <script src="assets/js/main.js?v=ea765cb126"></script>
   <script src="assets/js/performance.js?v=08fd73a14f"></script>
-  <script src="assets/js/benchmark.js?v=204d855a06"></script>
+  <script src="assets/js/benchmark.js?v=ba0d4a24d7"></script>
   <script src="assets/js/trades.js?v=442b6f5ce0"></script>
   <script src="assets/js/rescal.js?v=3e89fb5dc0"></script>
   <script src="assets/js/insights.js?v=86a1d15ead"></script>
