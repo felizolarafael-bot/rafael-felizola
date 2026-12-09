@@ -174,20 +174,6 @@
         <div id="perf-root" class="perf">
           <p class="perf-empty" data-i18n="perf.loading">Carregando dados…</p>
         </div>
-      </div>
-    </section>
-
-    <!-- 5. OPERAÇÕES FECHADAS (dados: data/trades-fechados.json, gerado pelo TT Journal; sem valores em dólar) -->
-    <section id="trades" class="section section-alt">
-      <div class="container">
-        <header class="section-header">
-          <p class="eyebrow" data-i18n="tr.eyebrow">Operações</p>
-          <h2 data-i18n="tr.title">Operações fechadas</h2>
-          <p class="section-lead" data-i18n="tr.lead">Cada trade fechado do ano, do mais recente ao mais antigo. Só ativo, datas, duração, ganho ou perda e o resultado em % sobre o valor de abertura.</p>
-        </header>
-        <div id="tr-root" class="tr">
-          <p class="perf-empty" data-i18n="perf.loading">Carregando dados…</p>
-        </div>
         <details class="perf-method ext" id="extratos">
           <summary data-i18n="ext.title">Confira você mesmo</summary>
           <p data-i18n="ext.lead">Extratos mensais oficiais da corretora (tastytrade, custódia Apex Clearing), velados: sem número da conta, endereço, quantidades, preços, valores em dólar nem porcentagens. Ficam o nome do titular, as datas, compra (BOUGHT) ou venda (SOLD), o ativo, call ou put, vencimento e strike, e se a ordem abriu ou fechou a posição.</p>
@@ -211,6 +197,20 @@
           </ol>
           <p class="ext-note" data-i18n="ext.note">Os extratos provam que as operações existiram e quando. Os valores ficam ocultos, por isso o resultado em dinheiro de cada trade não aparece neles. Novembro entra quando a corretora fechar o extrato do mês. Janeiro de 2026 não está na lista porque não houve operações no mês.</p>
         </details>
+      </div>
+    </section>
+
+    <!-- 5. OPERAÇÕES FECHADAS (dados: data/trades-fechados.json, gerado pelo TT Journal; sem valores em dólar) -->
+    <section id="trades" class="section section-alt">
+      <div class="container">
+        <header class="section-header">
+          <p class="eyebrow" data-i18n="tr.eyebrow">Operações</p>
+          <h2 data-i18n="tr.title">Operações fechadas</h2>
+          <p class="section-lead" data-i18n="tr.lead">Cada trade fechado do ano, do mais recente ao mais antigo. Só ativo, datas, duração, ganho ou perda e o resultado em % sobre o valor de abertura.</p>
+        </header>
+        <div id="tr-root" class="tr">
+          <p class="perf-empty" data-i18n="perf.loading">Carregando dados…</p>
+        </div>
       </div>
     </section>
 
