@@ -180,7 +180,7 @@
             if (data.scope) bits.push(t().source + ": " + data.scope);
             bits.push(t().methodLabel + ": " + t().sub);
             return '<p class="tr-audit"><strong>' + esc(t().audit) + "</strong> " + esc(bits.join(" ")) +
-              ' <a href="' + esc(DATA_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t().dataLink) + " →</a></p>";
+              "</p>";
           })() +
         "</details>" +
       "</div>";
