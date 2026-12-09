@@ -76,6 +76,9 @@
   function render() {
     var root = document.getElementById("perf-root");
     if (!root || pending > 0) return;
+    // "Confira você mesmo" mora no index.html; sai do root antes de redesenhar e volta entre "Como é calculado" e "Atualizado em".
+    var ext = document.getElementById("extratos");
+    if (ext && ext.parentNode === root) root.parentNode.appendChild(ext);
     if (failed && (benchFailed || !bench)) { root.innerHTML = '<p class="perf-empty">' + esc(tr("perf.unavailable")) + "</p>"; return; }
     var d = data || {};
     var hasBench = bench && Array.isArray(bench.series) && bench.series.length > 1;
@@ -159,6 +162,7 @@
       '<details class="perf-method"><summary>' + esc(tr("perf.method")) + "</summary>" + rows +
         "</details>" +
       '<p class="perf-foot">' + esc(tr("perf.updated")) + " " + ((bench && bench.last_updated) || d.last_updated ? fmtDate((bench && bench.last_updated) || d.last_updated) : "—") + " · " + esc(tr("perf.disclaimer")) + "</p>";
+    if (ext) { var ft = root.querySelector(":scope > .perf-foot:last-child"); if (ft) root.insertBefore(ext, ft); }
     var su = document.getElementById("site-updated"), lu = (bench && bench.last_updated) || d.last_updated;
     if (su && lu) { su.textContent = tr("footer.updated") + " " + fmtDate(lu) + " " + tr("footer.at") + " " + String(lu).slice(11, 16) + " " + tr("footer.tz"); su.hidden = false; }
     document.dispatchEvent(new Event("perfrendered"));
