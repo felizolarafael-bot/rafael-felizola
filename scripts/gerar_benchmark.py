@@ -18,6 +18,10 @@ SPY (retorno total):
   NAV diário oficial da State Street (navhist-us-en-spy.xlsx), dividendos reinvestidos na data ex
   (dividendos pela tastytrade, /market-metrics/historic-corporate-events/dividends/SPY)
 
+Ibovespa (B3), em reais (pedido do Rafael, 09/12/2026): fechamento diário do índice ^BVSP (Yahoo Finance, endpoint
+  v8/finance/chart); o Ibovespa é índice de retorno total (dividendos reinvestidos). Dias sem pregão na B3 repetem
+  o último fechamento. Se o download falhar, usa o arquivo salvo (ibov_hist.json); sem arquivo, a linha não é gerada.
+
 Só porcentagens vão para o site. Sem dado, não grava. Fluxo: benchmark.new.json → validação → benchmark.json.
 Log: benchmark.log na pasta TT Journal (separado do rendimentos.log, para não travar a publicação dos rendimentos).
 """
@@ -188,6 +192,59 @@ def baixar_spy(journal, api):
         json.dump({"items": itens, "fonte": "tastytrade historic-corporate-events/dividends/SPY"}, fh)
 
 
+URL_IBOV = "https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?period1={p1}&period2={p2}&interval=1d&events=history"
+
+
+def fechamentos_ibov(bruto):
+    """Lê a resposta do Yahoo e devolve {data: fechamento}. Levanta erro se vier vazio ou estranho."""
+    r = json.loads(bruto)["chart"]["result"][0]
+    off = int((r.get("meta") or {}).get("gmtoffset") or 0)
+    ts = r["timestamp"]
+    cl = r["indicators"]["quote"][0]["close"]
+    out = {}
+    for t, c in zip(ts, cl):
+        if c is None or not math.isfinite(c) or c <= 0:
+            continue
+        out[(dt.datetime(1970, 1, 1) + dt.timedelta(seconds=t + off)).date().isoformat()] = float(c)
+    if len(out) < 20:
+        raise RuntimeError("Ibovespa: poucos fechamentos na resposta")
+    return out
+
+
+def baixar_ibov(journal, ano):
+    p1 = int(dt.datetime(ano - 1, 12, 15, tzinfo=dt.timezone.utc).timestamp())
+    p2 = int(dt.datetime.now(dt.timezone.utc).timestamp()) + 86400
+    r = urllib.request.Request(URL_IBOV.format(p1=p1, p2=p2), headers={"User-Agent": "Mozilla/5.0 (my-site-benchmark)"})
+    with urllib.request.urlopen(r, timeout=60) as resp:
+        bruto = resp.read()
+    fech = fechamentos_ibov(bruto)   # confere antes de gravar
+    with open(os.path.join(journal, "ibov_hist.json"), "w", encoding="utf-8") as fh:
+        json.dump({"items": [{"date": d, "close": c} for d, c in sorted(fech.items())], "fonte": "Yahoo Finance ^BVSP"}, fh)
+
+
+def curva_ibov(journal, d0, dias):
+    """Retorno acumulado do Ibovespa desde o último fechamento até d0, para cada dia da conta. None se não há arquivo."""
+    caminho = os.path.join(journal, "ibov_hist.json")
+    if not os.path.exists(caminho):
+        return None
+    with open(caminho, encoding="utf-8") as fh:
+        fech = {x["date"]: x["close"] for x in json.load(fh)["items"]}
+    datas = sorted(fech)
+    def ate(d):   # último fechamento em ou antes de d
+        i = bisect.bisect_right(datas, d) - 1
+        return fech[datas[i]] if i >= 0 else None
+    base = ate(d0)
+    if base is None:
+        return None
+    out = {}
+    for d in dias:
+        c = ate(d)
+        if c is None:
+            return None
+        out[d] = (c / base - 1) * 100
+    return out
+
+
 def curva_spy(journal, d0, dias):
     with open(os.path.join(journal, "spy_navhist.xlsx"), "rb") as fh:
         nav = navs_spy(fh.read())
@@ -210,13 +267,17 @@ def gerar(journal, api=None):
     d0 = conta[0][0]
     spy, fim_spy = curva_spy(journal, d0, [d for d, _ in conta])
     serie = [{"date": d, "account_pct": round(c, 2), "spy_pct": round(spy[d], 2)} for d, c in conta if d in spy]
+    ibov = curva_ibov(journal, d0, [p["date"] for p in serie])
+    if ibov:
+        for p in serie:
+            p["ibov_pct"] = round(ibov[p["date"]], 2)
     if len(serie) < 20:
         raise RuntimeError("poucos dias em comum entre a conta e o SPY")
     for p in serie:
-        if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct")):
+        if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct", "ibov_pct") if k in p):
             raise RuntimeError("valor inválido na série")
     return {
-        "scope": "Retorno acumulado no ano da conta inteira contra o SPY. Só porcentagens.",
+        "scope": "Retorno acumulado no ano da conta inteira contra o SPY e o Ibovespa. Só porcentagens.",
         "period": {"start": serie[0]["date"], "end": serie[-1]["date"]},
         "ytd_account_pct": serie[-1]["account_pct"],
         "ytd_spy_pct": serie[-1]["spy_pct"],
@@ -229,6 +290,7 @@ def gerar(journal, api=None):
             "adjustments": "Em 27/07 e 31/08/2026 o patrimônio mudou por um acordo com a corretora, e não por operações; "
                            "esses dias contam com retorno zero, e o valor do acordo (03/09) entra como dinheiro de fora.",
             "spy": "SPY com dividendos reinvestidos: NAV diário oficial publicado pela State Street e dividendos na data ex.",
+            **({"ibov": "Ibovespa (B3), em reais, índice de retorno total (dividendos reinvestidos): fechamento diário do índice. Dias sem pregão na B3 repetem o último fechamento."} if "ibov_pct" in serie[0] else {}),
             "difference": "Este é o retorno sobre o patrimônio inteiro. O número do cartão No ano é sobre a margem utilizada e só de trades fechados; por isso os dois são diferentes.",
         },
         "adjusted_days": sorted(AJUSTES),
@@ -250,6 +312,13 @@ def validar(d):
     for p in s:
         if not (-100 < p["account_pct"] < 2000 and -100 < p["spy_pct"] < 200):
             erros.append(f"valor fora do razoável em {p['date']}"); break
+    if any("ibov_pct" in p for p in s):
+        if not all("ibov_pct" in p for p in s):
+            erros.append("Ibovespa faltando em alguns dias")
+        elif any(not (-100 < p["ibov_pct"] < 200) for p in s):
+            erros.append("Ibovespa fora do razoável")
+        elif s[0]["ibov_pct"] != 0:
+            erros.append("o Ibovespa não começa em zero")
     texto = json.dumps(d, ensure_ascii=False)
     if re.search(r"\$|US\$|net-liquidating-value\"\s*:", texto):
         erros.append("arquivo contém valor em dólar")
@@ -274,6 +343,10 @@ def main():
         api = gp.Api() if a.api else None
         if api:
             baixar_spy(a.journal, api)
+            try:
+                baixar_ibov(a.journal, dt.datetime.now(gp.FUSO).year)
+            except Exception as e:   # sem Ibovespa novo, usa o arquivo salvo; não derruba o SPY nem a conta
+                registrar(f"AVISO  Ibovespa não baixou ({type(e).__name__}: {e}); usando o arquivo salvo, se houver")
         d = gerar(a.journal, api)
         erros = validar(d)
         if erros:
@@ -281,7 +354,9 @@ def main():
         with open(novo, "w", encoding="utf-8") as fh:
             json.dump(d, fh, ensure_ascii=False, indent=1)
         os.replace(novo, os.path.join(a.site, "data", "benchmark.json"))
-        registrar(f"OK  até {d['period']['end']} · conta {d['ytd_account_pct']}% · SPY {d['ytd_spy_pct']}% · {len(d['series'])} dias")
+        registrar(f"OK  até {d['period']['end']} · conta {d['ytd_account_pct']}% · SPY {d['ytd_spy_pct']}%"
+                  + (f" · Ibovespa {d['series'][-1]['ibov_pct']}%" if "ibov_pct" in d["series"][-1] else " · sem Ibovespa")
+                  + f" · {len(d['series'])} dias")
     except BaseException as e:
         if os.path.exists(novo):
             os.remove(novo)
