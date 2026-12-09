@@ -5,23 +5,25 @@
   var data = null, failed = false;
   var T = {
     pt: {
-      kicker: "Conta inteira × S&P 500 no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500",
+      kicker: "Conta inteira × S&P 500 no ano", kickerB3: "Conta inteira × S&P 500 e B3 no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500", ibov: "Ibovespa em US$",
       sub: "Retorno acumulado sobre o patrimônio inteiro da conta. Depósitos e saques não contam como ganho nem como perda: só o resultado das operações entra neste número. S&P 500 medido pelo ETF SPY, com dividendos reinvestidos.",
+      subB3: " A linha verde é o Ibovespa (B3) convertido para dólar pelo câmbio do dia, com dividendos reinvestidos.",
       diff: "Por que é diferente do +109%?", diffText: "Aqui a base é o patrimônio inteiro da conta, com as posições abertas. O número do cartão No ano é sobre a margem utilizada e conta só os trades fechados; por isso os dois são diferentes.", method: "Como é calculado",
       table: "Ver em tabela (fim de cada mês)", month: "Mês", unavailable: "Comparativo indisponível no momento.",
       until: "até", pts: "p.p.", ahead: "acima do S&P 500", behind: "abaixo do S&P 500",
-      m: { account: "Conta", flows: "Depósitos e saques", adjustments: "Acordo com a corretora", spy: "S&P 500 (SPY)", difference: "Diferença para o número acima" },
+      m: { account: "Conta", flows: "Depósitos e saques", adjustments: "Acordo com a corretora", spy: "S&P 500 (SPY)", ibov: "Ibovespa em US$", difference: "Diferença para o número acima" },
       audit: "Auditoria.", updated: "Atualizado em", source: "Fonte", methodLabel: "Método",
       dataLink: "Ver os dados",
       pause: "Trecho reto de 27/07 a 31/08/2026: em 28/07 a corretora encerrou posições da conta, cancelou esses encerramentos em 31/08 e houve um acordo com ela em 03/09 (está nos extratos de julho a setembro, em Operações). Nesse período o retorno da conta é zero, e o valor do acordo entra como dinheiro de fora, não como ganho."
     },
     en: {
-      kicker: "Whole account × S&P 500 this year", acc: "My account", short: "Account", spy: "S&P 500",
+      kicker: "Whole account × S&P 500 this year", kickerB3: "Whole account × S&P 500 and B3 this year", acc: "My account", short: "Account", spy: "S&P 500", ibov: "Ibovespa in US$",
       sub: "Cumulative return on the whole account equity. Deposits and withdrawals count neither as gains nor as losses: only the result of the trades goes into this number. S&P 500 measured by the SPY ETF, with dividends reinvested.",
+      subB3: " The green line is the Ibovespa (Brazil's B3) converted to US dollars at the day's exchange rate, with dividends reinvested.",
       diff: "Why is it different from the big number?", diffText: "Here the base is the whole account equity, including open positions. The Year to date number is on the margin used and counts only closed trades, so the two differ.", method: "How it is calculated",
       table: "View as table (end of each month)", month: "Month", unavailable: "Comparison unavailable right now.",
       until: "through", pts: "pts", ahead: "ahead of the S&P 500", behind: "behind the S&P 500",
-      m: { account: "Account", flows: "Deposits and withdrawals", adjustments: "Agreement with the broker", spy: "S&P 500 (SPY)", difference: "Difference from the number above" },
+      m: { account: "Account", flows: "Deposits and withdrawals", adjustments: "Agreement with the broker", spy: "S&P 500 (SPY)", ibov: "Ibovespa in US$", difference: "Difference from the number above" },
       audit: "Audit.", updated: "Updated", source: "Source", methodLabel: "Method",
       dataLink: "View the data",
       pause: "Flat stretch from 07/27 to 08/31/2026: on 07/28 the broker closed positions in the account, reversed those closings on 08/31, and an agreement with the broker followed on 09/03 (shown in the July to September statements, under Trades). The account counts as zero return during that period, and the settlement amount enters as outside money, not as a gain."
@@ -32,13 +34,15 @@
     flows: "Deposits, withdrawals, reversals and transfer fees do not count as returns.",
     adjustments: "On Jul 27 and Aug 31, 2026 the equity changed because of an agreement with the broker, not because of trades; those days count as zero return, and the agreement amount (Sep 3) is treated as outside money.",
     spy: "SPY with dividends reinvested: official daily NAV published by State Street and dividends on the ex-date.",
+    ibov: "Ibovespa (B3) in US dollars: daily closing level of the index divided by the day's exchange rate (reais per dollar), so it is compared in the same currency as the account and the SPY. Total-return index (dividends reinvested). Days without a session repeat the last value.",
     difference: "This is the return on the whole account. The big number above is on the margin used and counts only closed trades, so the two differ."
   };
   var MONTHS = {
     pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
     en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   };
-  var C_ACC = "#c9a227", C_SPY = "#4a86e0";
+  var C_ACC = "#c9a227", C_SPY = "#4a86e0", C_IBV = "#34c26b";
+  function hasB(s) { return s.length > 0 && s.every(function (p) { return typeof p.ibov_pct === "number" && isFinite(p.ibov_pct); }); }
 
   function lang() { return (document.documentElement.lang || "pt").indexOf("pt") === 0 ? "pt" : "en"; }
   function t() { return T[lang()]; }
@@ -61,13 +65,14 @@
     w = Math.max(280, w || 720);
     var small = w < 520;
     return small ? { W: w, H: Math.round(Math.max(240, Math.min(320, w * 0.78))), L: 54, R: 40, TOP: 14, B: 28, small: true }
-                 : { W: w, H: Math.round(Math.max(260, Math.min(340, w * 0.42))), L: 46, R: 142, TOP: 16, B: 30, small: false };
+                 : { W: w, H: Math.round(Math.max(260, Math.min(340, w * 0.42))), L: 46, R: 156, TOP: 16, B: 30, small: false };
   }
   function ytdTxt() { var b = document.querySelector("#perf-root .perf-big"); return b ? b.textContent : "número grande"; }
   function chart(s, D) {
     var W = D.W, H = D.H, L = D.L, R = D.R, TOP = D.TOP, B = D.B;
     var vals = [];
-    s.forEach(function (p) { vals.push(p.account_pct, p.spy_pct); });
+    var B3 = hasB(s);
+    s.forEach(function (p) { vals.push(p.account_pct, p.spy_pct); if (B3) vals.push(p.ibov_pct); });
     var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
     var step = [5, 10, 20, 25, 50, 100].filter(function (k) { return (hi - lo) / k <= 6; })[0] || 100;
     lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
@@ -87,8 +92,11 @@
     function path(k) { return s.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p[k]).toFixed(1); }).join(""); }
     var last = s[n];
     var FR = D.small ? 11 : 17;   // raio da foto (assets/img/foto-marca.png, 72×72, redonda)
-    var ya = y(last.account_pct), ys = y(last.spy_pct);
-    if (Math.abs(ya - ys) < 16) { if (ya < ys) { ya -= 8; ys += 8; } else { ya += 8; ys -= 8; } }
+    var ya = y(last.account_pct), ys = y(last.spy_pct), yb = B3 ? y(last.ibov_pct) : 0;
+    // rótulos do fim das linhas: afasta os que ficariam a menos de 16 px um do outro
+    var lab = [{ k: "a", y: ya }, { k: "s", y: ys }].concat(B3 ? [{ k: "b", y: yb }] : []).sort(function (m, q) { return m.y - q.y; });
+    for (var it = 0; it < 8; it++) for (var j = 1; j < lab.length; j++) { var dd = 16 - (lab[j].y - lab[j - 1].y); if (dd > 0) { lab[j - 1].y -= dd / 2; lab[j].y += dd / 2; } }
+    lab.forEach(function (m) { if (m.k === "a") ya = m.y; else if (m.k === "s") ys = m.y; else yb = m.y; });
     // foto do Rafael (pedidos dele 08/12/2026): no computador, em cima do nome "Conta +X%"; no celular, que não
     // mostra os nomes, ao lado do fim da linha, ligada por um traço curto. Se não couber em cima, vai para baixo do nome.
     var fx, fy, ligar = D.small;
@@ -97,8 +105,9 @@
       fx = x(n) + 10 + FR; fy = ya - 13 - FR;
       if (fy - FR < 2) fy = ya + 10 + FR;
     }
-    return '<svg class="bm-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t().kicker + ": " + t().acc + " " + fmt(last.account_pct) + ", " + t().spy + " " + fmt(last.spy_pct)) + '">' +
+    return '<svg class="bm-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t().kicker + ": " + t().acc + " " + fmt(last.account_pct) + ", " + t().spy + " " + fmt(last.spy_pct) + (B3 ? ", " + t().ibov + " " + fmt(last.ibov_pct) : "")) + '">' +
       grid + ticks +
+      (B3 ? '<path d="' + path("ibov_pct") + '" fill="none" stroke="' + C_IBV + '" stroke-width="2" stroke-linejoin="round"/>' : "") +
       '<path d="' + path("spy_pct") + '" fill="none" stroke="' + C_SPY + '" stroke-width="2" stroke-linejoin="round"/>' +
       '<path d="' + path("account_pct") + '" fill="none" stroke="' + C_ACC + '" stroke-width="2" stroke-linejoin="round"/>' +
       (ligar ? '<line x1="' + x(n) + '" y1="' + y(last.account_pct) + '" x2="' + (fx - FR) + '" y2="' + fy + '" stroke="' + C_ACC + '" stroke-width="1.5" stroke-opacity=".6"/>' : "") +
@@ -106,10 +115,13 @@
       '<g class="bm-foto" data-r="' + FR + '"><circle cx="' + fx + '" cy="' + fy + '" r="' + (FR + 2) + '" fill="#131920" stroke="' + C_ACC + '" stroke-width="2"/>' +
       '<image href="assets/img/foto-marca.png" x="' + (fx - FR).toFixed(1) + '" y="' + (fy - FR).toFixed(1) + '" width="' + (2 * FR) + '" height="' + (2 * FR) + '" preserveAspectRatio="xMidYMid slice"/></g>' +
       '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
+      (B3 ? '<circle cx="' + x(n) + '" cy="' + y(last.ibov_pct) + '" r="4" fill="' + C_IBV + '" stroke="#131920" stroke-width="2"/>' : "") +
       (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl bm-lbl-acc">' + fmt(last.account_pct) + "</text>" +
-      '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" class="bm-lbl">' + esc(t().spy) + " " + fmt(last.spy_pct) + "</text>") +
+      '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" class="bm-lbl">' + esc(t().spy) + " " + fmt(last.spy_pct) + "</text>" +
+      (B3 ? '<text x="' + (x(n) + 10) + '" y="' + (yb + 4) + '" class="bm-lbl">' + esc(t().ibov) + " " + fmt(last.ibov_pct) + "</text>" : "")) +
       '<g class="bm-hover" style="display:none"><line class="bm-cross" y1="' + TOP + '" y2="' + (H - B) + '"/>' +
-      '<circle class="bm-ha" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/><circle class="bm-hs" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/></g>' +
+      '<circle class="bm-ha" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/><circle class="bm-hs" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
+      (B3 ? '<circle class="bm-hb" r="4" fill="' + C_IBV + '" stroke="#131920" stroke-width="2"/>' : "") + '</g>' +
       '<rect class="bm-hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>' +
       "</svg>";
   }
@@ -133,9 +145,12 @@
       g.querySelector(".bm-cross").setAttribute("x1", px); g.querySelector(".bm-cross").setAttribute("x2", px);
       g.querySelector(".bm-ha").setAttribute("cx", px); g.querySelector(".bm-ha").setAttribute("cy", ya);
       g.querySelector(".bm-hs").setAttribute("cx", px); g.querySelector(".bm-hs").setAttribute("cy", ysp);
+      var hb = g.querySelector(".bm-hb"), lb = svg.querySelector('path[stroke="' + C_IBV + '"]');
+      if (hb && lb) { hb.setAttribute("cx", px); hb.setAttribute("cy", +lb.getAttribute("d").split(/[ML]/)[i + 1].split(" ")[1]); }
       tip.innerHTML = "<strong>" + esc(fmtDay(p.date)) + "</strong>" +
         '<span><i style="background:' + C_ACC + '"></i>' + esc(t().acc) + " <b>" + fmt(p.account_pct) + "</b></span>" +
-        '<span><i style="background:' + C_SPY + '"></i>' + esc(t().spy) + " <b>" + fmt(p.spy_pct) + "</b></span>";
+        '<span><i style="background:' + C_SPY + '"></i>' + esc(t().spy) + " <b>" + fmt(p.spy_pct) + "</b></span>" +
+        (typeof p.ibov_pct === "number" ? '<span><i style="background:' + C_IBV + '"></i>' + esc(t().ibov) + " <b>" + fmt(p.ibov_pct) + "</b></span>" : "");
       tip.hidden = false;
       var left = px / W * r.width;
       tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left - tip.offsetWidth / 2)) + "px";
@@ -151,34 +166,35 @@
     if (!root) return;
     if (failed) { root.innerHTML = '<p class="perf-empty">' + esc(t().unavailable) + "</p>"; return; }
     if (!data || !Array.isArray(data.series) || data.series.length < 2) return;
-    var s = data.series, last = s[s.length - 1], gap = last.account_pct - last.spy_pct, D = dims();
+    var s = data.series, last = s[s.length - 1], gap = last.account_pct - last.spy_pct, D = dims(), B3 = hasB(s);
     var md = data.method || {};
     var mt = function (k) { return lang() === "en" ? (METHOD_EN[k] || md[k]) : md[k]; };
-    var rows = ["account", "flows", "adjustments", "spy"].filter(function (k) { return md[k]; })
+    var rows = ["account", "flows", "adjustments", "spy", "ibov"].filter(function (k) { return md[k]; })
       .map(function (k) { return "<p><strong>" + esc(t().m[k]) + ":</strong> " + esc(mt(k)) + "</p>"; }).join("");
     var ends = {}; s.forEach(function (p) { ends[p.date.slice(0, 7)] = p; });
     var trows = Object.keys(ends).sort().map(function (m) {
       var p = ends[m];
-      return "<tr><th scope=\"row\">" + esc(fmtDay(p.date)) + "</th><td>" + fmt(p.account_pct) + "</td><td>" + fmt(p.spy_pct) + "</td></tr>";
+      return "<tr><th scope=\"row\">" + esc(fmtDay(p.date)) + "</th><td>" + fmt(p.account_pct) + "</td><td>" + fmt(p.spy_pct) + "</td>" + (B3 ? "<td>" + fmt(p.ibov_pct) + "</td>" : "") + "</tr>";
     }).join("");
     root.innerHTML =
       '<div class="card bm-card">' +
-        '<p class="perf-kicker">' + esc(t().kicker) + "</p>" +
+        '<p class="perf-kicker">' + esc(B3 ? t().kickerB3 : t().kicker) + "</p>" +
         '<div class="bm-legend">' +
           '<span><i style="background:' + C_ACC + '"></i>' + esc(t().acc) + " <b>" + fmt(last.account_pct) + "</b></span>" +
           '<span><i style="background:' + C_SPY + '"></i>' + esc(t().spy) + " <b>" + fmt(last.spy_pct) + "</b></span>" +
+          (B3 ? '<span><i style="background:' + C_IBV + '"></i>' + esc(t().ibov) + " <b>" + fmt(last.ibov_pct) + "</b></span>" : "") +
           '<span class="bm-gap">' + esc(fmtPts(gap) + " " + (gap >= 0 ? t().ahead : t().behind)) + " · " + esc(t().until + " " + fmtDay(last.date)) + "</span>" +
         "</div>" +
         '<div class="bm-wrap">' + chart(s, D) + '<div class="bm-tip" hidden></div></div>' +
-        '<p class="perf-sub">' + esc(t().sub) + "</p>" +
+        '<p class="perf-sub">' + esc(t().sub + (B3 ? t().subB3 : "")) + "</p>" +
         (data.adjusted_days ? '<p class="perf-sub bm-pause"><em>' + esc(t().pause) + "</em></p>" : "") +
         '<details class="perf-method"><summary>' + esc(t().table) + "</summary>" +
-          '<div class="ins-tablewrap"><table class="ins-table bm-table"><thead><tr><th>' + esc(t().month) + "</th><th>" + esc(t().acc) + "</th><th>" + esc(t().spy) + "</th></tr></thead><tbody>" + trows + "</tbody></table></div>" +
+          '<div class="ins-tablewrap"><table class="ins-table bm-table"><thead><tr><th>' + esc(t().month) + "</th><th>" + esc(t().acc) + "</th><th>" + esc(t().spy) + "</th>" + (B3 ? "<th>" + esc(t().ibov) + "</th>" : "") + "</tr></thead><tbody>" + trows + "</tbody></table></div>" +
           (function () {
             var bits = [];
             if (data.last_updated) bits.push(t().updated + " " + fmtUpdated(data.last_updated) + ".");
             if (data.scope) bits.push(t().source + ": " + data.scope);
-            bits.push(t().methodLabel + ": " + t().sub);
+            bits.push(t().methodLabel + ": " + t().sub + (B3 ? t().subB3 : ""));
             return '<p class="tr-audit"><strong>' + esc(t().audit) + "</strong> " + esc(bits.join(" ")) +
               "</p>";
           })() +
