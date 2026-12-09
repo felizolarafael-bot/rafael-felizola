@@ -21,6 +21,7 @@ Exceção temporária: a atualização dos números (`data/*.json`) ainda é env
 
 - Rendimentos **só em porcentagem**. Nunca valores em dólar, saldo, preço, strike, tamanho de posição ou número de conta. O repositório é **público**: dados brutos da corretora (`tx_raw.json`, `margem_eod.json`) e credenciais nunca entram aqui (ver `.gitignore`).
 - **Fidelidade total aos dados:** nenhum número é inventado ou calculado à mão. Tudo sai dos scripts a partir da tastytrade (somente leitura).
+- **Extratos da corretora (`extratos/`) só velados e com 30 dias de atraso.** Cada PDF só entra depois de velado (sem número da conta, endereço, quantidade, preço, valor em dólar, porcentagem nem referência de transferência; compra/venda pode aparecer) e só 30 dias depois do último dia do mês a que se refere. Regra do Rafael (08/12/2026), conferida por `tests/test_extratos.py`: o PR fica vermelho se qualquer extrato violar uma delas. Programas para velar e conferir: `Claude outputs\notas-veladas` no Drive (`velar.py`, `teste_visita.py`).
 - **Mercado Financeiro** é nome próprio: sempre com as iniciais maiúsculas.
 - O aviso **"Resultados passados não garantem resultados futuros. Não é recomendação de investimento."** aparece no rodapé e em Rendimentos.
 
