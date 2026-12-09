@@ -157,7 +157,7 @@
         "</div>" : "") +
       "</div>" +
       '<details class="perf-method"><summary>' + esc(tr("perf.method")) + "</summary>" + rows +
-        (window.RF_AUDIT_URL ? '<p class="tr-audit"><strong>' + esc(tr("tr.audit.k")) + "</strong> " + esc(tr("tr.audit.text")) + ' <a href="' + esc(window.RF_AUDIT_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(tr("tr.audit.link")) + " →</a></p>" : "") + "</details>" +
+        "</details>" +
       '<p class="perf-foot">' + esc(tr("perf.updated")) + " " + ((bench && bench.last_updated) || d.last_updated ? fmtDate((bench && bench.last_updated) || d.last_updated) : "—") + " · " + esc(tr("perf.disclaimer")) + "</p>";
     var su = document.getElementById("site-updated"), lu = (bench && bench.last_updated) || d.last_updated;
     if (su && lu) { su.textContent = tr("footer.updated") + " " + fmtDate(lu) + " " + tr("footer.at") + " " + String(lu).slice(11, 16) + " " + tr("footer.tz"); su.hidden = false; }
