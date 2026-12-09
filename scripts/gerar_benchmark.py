@@ -294,7 +294,7 @@ def gerar(journal, api=None):
         if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct", "ibov_pct") if k in p):
             raise RuntimeError("valor inválido na série")
     return {
-        "scope": "Retorno acumulado no ano da conta inteira contra o SPY e o Ibovespa. Só porcentagens.",
+        "scope": "Retorno acumulado no ano da conta inteira contra o SPY e a B3 (Ibovespa em dólar). Só porcentagens.",
         "period": {"start": serie[0]["date"], "end": serie[-1]["date"]},
         "ytd_account_pct": serie[-1]["account_pct"],
         "ytd_spy_pct": serie[-1]["spy_pct"],
@@ -307,7 +307,7 @@ def gerar(journal, api=None):
             "adjustments": "Em 27/07 e 31/08/2026 o patrimônio mudou por um acordo com a corretora, e não por operações; "
                            "esses dias contam com retorno zero, e o valor do acordo (03/09) entra como dinheiro de fora.",
             "spy": "SPY com dividendos reinvestidos: NAV diário oficial publicado pela State Street e dividendos na data ex.",
-            **({"ibov": "Ibovespa (B3) em dólar: fechamento diário do índice dividido pelo dólar do dia (reais por dólar), para comparar na mesma moeda da conta e do SPY. Índice de retorno total (dividendos reinvestidos). Dias sem pregão repetem o último valor."} if "ibov_pct" in serie[0] else {}),
+            **({"ibov": "B3 (índice Ibovespa) em dólar: fechamento diário do índice dividido pelo dólar do dia (reais por dólar), para comparar na mesma moeda da conta e do SPY. Índice de retorno total (dividendos reinvestidos). Dias sem pregão repetem o último valor."} if "ibov_pct" in serie[0] else {}),
             "difference": "Este é o retorno sobre o patrimônio inteiro. O número do cartão No ano é sobre a margem utilizada e só de trades fechados; por isso os dois são diferentes.",
         },
         "adjusted_days": sorted(AJUSTES),

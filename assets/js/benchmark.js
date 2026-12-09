@@ -5,25 +5,25 @@
   var data = null, failed = false;
   var T = {
     pt: {
-      kicker: "Conta inteira × S&P 500 no ano", kickerB3: "Conta inteira × S&P 500 e B3 no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500", ibov: "Ibovespa em US$",
+      kicker: "Conta inteira × S&P 500 no ano", kickerB3: "Conta inteira × S&P 500 e B3 no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500", ibov: "B3 em US$",
       sub: "Retorno acumulado sobre o patrimônio inteiro da conta. Depósitos e saques não contam como ganho nem como perda: só o resultado das operações entra neste número. S&P 500 medido pelo ETF SPY, com dividendos reinvestidos.",
-      subB3: " A linha verde é o Ibovespa (B3) convertido para dólar pelo câmbio do dia, com dividendos reinvestidos.",
+      subB3: " A linha verde é a B3 (índice Ibovespa) convertida para dólar pelo câmbio do dia, com dividendos reinvestidos.",
       diff: "Por que é diferente do +109%?", diffText: "Aqui a base é o patrimônio inteiro da conta, com as posições abertas. O número do cartão No ano é sobre a margem utilizada e conta só os trades fechados; por isso os dois são diferentes.", method: "Como é calculado",
       table: "Ver em tabela (fim de cada mês)", month: "Mês", unavailable: "Comparativo indisponível no momento.",
       until: "até", pts: "p.p.", ahead: "acima do S&P 500", behind: "abaixo do S&P 500",
-      m: { account: "Conta", flows: "Depósitos e saques", adjustments: "Acordo com a corretora", spy: "S&P 500 (SPY)", ibov: "Ibovespa em US$", difference: "Diferença para o número acima" },
+      m: { account: "Conta", flows: "Depósitos e saques", adjustments: "Acordo com a corretora", spy: "S&P 500 (SPY)", ibov: "B3 em US$", difference: "Diferença para o número acima" },
       audit: "Auditoria.", updated: "Atualizado em", source: "Fonte", methodLabel: "Método",
       dataLink: "Ver os dados",
       pause: "Trecho reto de 27/07 a 31/08/2026: em 28/07 a corretora encerrou posições da conta, cancelou esses encerramentos em 31/08 e houve um acordo com ela em 03/09 (está nos extratos de julho a setembro, em Operações). Nesse período o retorno da conta é zero, e o valor do acordo entra como dinheiro de fora, não como ganho."
     },
     en: {
-      kicker: "Whole account × S&P 500 this year", kickerB3: "Whole account × S&P 500 and B3 this year", acc: "My account", short: "Account", spy: "S&P 500", ibov: "Ibovespa in US$",
+      kicker: "Whole account × S&P 500 this year", kickerB3: "Whole account × S&P 500 and B3 this year", acc: "My account", short: "Account", spy: "S&P 500", ibov: "B3 in US$",
       sub: "Cumulative return on the whole account equity. Deposits and withdrawals count neither as gains nor as losses: only the result of the trades goes into this number. S&P 500 measured by the SPY ETF, with dividends reinvested.",
-      subB3: " The green line is the Ibovespa (Brazil's B3) converted to US dollars at the day's exchange rate, with dividends reinvested.",
+      subB3: " The green line is Brazil's B3 (Ibovespa index) converted to US dollars at the day's exchange rate, with dividends reinvested.",
       diff: "Why is it different from the big number?", diffText: "Here the base is the whole account equity, including open positions. The Year to date number is on the margin used and counts only closed trades, so the two differ.", method: "How it is calculated",
       table: "View as table (end of each month)", month: "Month", unavailable: "Comparison unavailable right now.",
       until: "through", pts: "pts", ahead: "ahead of the S&P 500", behind: "behind the S&P 500",
-      m: { account: "Account", flows: "Deposits and withdrawals", adjustments: "Agreement with the broker", spy: "S&P 500 (SPY)", ibov: "Ibovespa in US$", difference: "Difference from the number above" },
+      m: { account: "Account", flows: "Deposits and withdrawals", adjustments: "Agreement with the broker", spy: "S&P 500 (SPY)", ibov: "B3 in US$", difference: "Difference from the number above" },
       audit: "Audit.", updated: "Updated", source: "Source", methodLabel: "Method",
       dataLink: "View the data",
       pause: "Flat stretch from 07/27 to 08/31/2026: on 07/28 the broker closed positions in the account, reversed those closings on 08/31, and an agreement with the broker followed on 09/03 (shown in the July to September statements, under Trades). The account counts as zero return during that period, and the settlement amount enters as outside money, not as a gain."
@@ -34,8 +34,11 @@
     flows: "Deposits, withdrawals, reversals and transfer fees do not count as returns.",
     adjustments: "On Jul 27 and Aug 31, 2026 the equity changed because of an agreement with the broker, not because of trades; those days count as zero return, and the agreement amount (Sep 3) is treated as outside money.",
     spy: "SPY with dividends reinvested: official daily NAV published by State Street and dividends on the ex-date.",
-    ibov: "Ibovespa (B3) in US dollars: daily closing level of the index divided by the day's exchange rate (reais per dollar), so it is compared in the same currency as the account and the SPY. Total-return index (dividends reinvested). Days without a session repeat the last value.",
+    ibov: "B3 (Ibovespa index) in US dollars: daily closing level of the index divided by the day's exchange rate (reais per dollar), so it is compared in the same currency as the account and the SPY. Total-return index (dividends reinvested). Days without a session repeat the last value.",
     difference: "This is the return on the whole account. The big number above is on the margin used and counts only closed trades, so the two differ."
+  };
+  var METHOD_PT = {
+    ibov: "B3 (índice Ibovespa) em dólar: fechamento diário do índice dividido pelo dólar do dia (reais por dólar), para comparar na mesma moeda da conta e do SPY. Índice de retorno total (dividendos reinvestidos). Dias sem pregão repetem o último valor."
   };
   var MONTHS = {
     pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
@@ -168,7 +171,7 @@
     if (!data || !Array.isArray(data.series) || data.series.length < 2) return;
     var s = data.series, last = s[s.length - 1], gap = last.account_pct - last.spy_pct, D = dims(), B3 = hasB(s);
     var md = data.method || {};
-    var mt = function (k) { return lang() === "en" ? (METHOD_EN[k] || md[k]) : md[k]; };
+    var mt = function (k) { return lang() === "en" ? (METHOD_EN[k] || md[k]) : (METHOD_PT[k] || md[k]); };
     var rows = ["account", "flows", "adjustments", "spy", "ibov"].filter(function (k) { return md[k]; })
       .map(function (k) { return "<p><strong>" + esc(t().m[k]) + ":</strong> " + esc(mt(k)) + "</p>"; }).join("");
     var ends = {}; s.forEach(function (p) { ends[p.date.slice(0, 7)] = p; });
