@@ -3,14 +3,14 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-12-08",
-  "margin_data_through": "2026-12-08"
+  "end": "2026-12-09",
+  "margin_data_through": "2026-12-09"
  },
- "ytd_return_on_margin_pct": 115.15,
- "ytd_closed_trades": 189,
- "ytd_win_rate_pct": 60.32,
- "ytd_kelly_pct": 27.09,
- "ytd_payoff": 1.194,
+ "ytd_return_on_margin_pct": 114.43,
+ "ytd_closed_trades": 190,
+ "ytd_win_rate_pct": 60.0,
+ "ytd_kelly_pct": 26.87,
+ "ytd_payoff": 1.207,
  "method": {
   "name": "P&L fechado sobre margem utilizada",
   "numerator": "Soma do P&L líquido dos trades fechados no período, pela data de fechamento, já com comissões e taxas. Calculado pelo TT Journal (1 trade = ciclo completo no ativo; cada rolagem fecha um trade e abre outro) a partir das transações oficiais da conta.",
@@ -79,8 +79,8 @@
   },
   {
    "month": "2026-12",
-   "return_on_margin_pct": 1.84,
-   "closed_trades": 5
+   "return_on_margin_pct": 1.64,
+   "closed_trades": 6
   }
  ],
  "daily": [
@@ -486,7 +486,7 @@
   },
   {
    "date": "2026-12-01",
-   "return_on_margin_pct": -0.8,
+   "return_on_margin_pct": -0.79,
    "closed_trades": 2
   },
   {
@@ -496,12 +496,17 @@
   },
   {
    "date": "2026-12-07",
-   "return_on_margin_pct": 2.46,
+   "return_on_margin_pct": 2.43,
    "closed_trades": 1
   },
   {
    "date": "2026-12-08",
    "return_on_margin_pct": 0.25,
+   "closed_trades": 1
+  },
+  {
+   "date": "2026-12-09",
+   "return_on_margin_pct": -0.18,
    "closed_trades": 1
   }
  ],
@@ -512,6 +517,6 @@
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-12-09T07:30:03-03:00",
+ "last_updated": "2026-12-09T23:30:03-03:00",
  "timezone": "America/Fortaleza"
 }
