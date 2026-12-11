@@ -3,14 +3,14 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-12-09",
-  "margin_data_through": "2026-12-09"
+  "end": "2026-12-10",
+  "margin_data_through": "2026-12-10"
  },
- "ytd_return_on_margin_pct": 114.43,
- "ytd_closed_trades": 190,
- "ytd_win_rate_pct": 60.0,
- "ytd_kelly_pct": 26.87,
- "ytd_payoff": 1.207,
+ "ytd_return_on_margin_pct": 117.05,
+ "ytd_closed_trades": 191,
+ "ytd_win_rate_pct": 60.21,
+ "ytd_kelly_pct": 27.31,
+ "ytd_payoff": 1.209,
  "method": {
   "name": "P&L fechado sobre margem utilizada",
   "numerator": "Soma do P&L líquido dos trades fechados no período, pela data de fechamento, já com comissões e taxas. Calculado pelo TT Journal (1 trade = ciclo completo no ativo; cada rolagem fecha um trade e abre outro) a partir das transações oficiais da conta.",
@@ -79,8 +79,8 @@
   },
   {
    "month": "2026-12",
-   "return_on_margin_pct": 1.64,
-   "closed_trades": 6
+   "return_on_margin_pct": 3.34,
+   "closed_trades": 7
   }
  ],
  "daily": [
@@ -486,7 +486,7 @@
   },
   {
    "date": "2026-12-01",
-   "return_on_margin_pct": -0.79,
+   "return_on_margin_pct": -0.83,
    "closed_trades": 2
   },
   {
@@ -496,17 +496,22 @@
   },
   {
    "date": "2026-12-07",
-   "return_on_margin_pct": 2.43,
+   "return_on_margin_pct": 2.53,
    "closed_trades": 1
   },
   {
    "date": "2026-12-08",
-   "return_on_margin_pct": 0.25,
+   "return_on_margin_pct": 0.26,
    "closed_trades": 1
   },
   {
    "date": "2026-12-09",
-   "return_on_margin_pct": -0.18,
+   "return_on_margin_pct": -0.19,
+   "closed_trades": 1
+  },
+  {
+   "date": "2026-12-10",
+   "return_on_margin_pct": 1.64,
    "closed_trades": 1
   }
  ],
@@ -517,6 +522,6 @@
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-12-10T07:30:05-03:00",
+ "last_updated": "2026-12-10T23:30:04-03:00",
  "timezone": "America/Fortaleza"
 }
