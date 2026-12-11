@@ -141,7 +141,7 @@
       '<div class="perf-tiles rescal-tiles">' +
         '<div class="perf-tile"><span class="perf-tile-v' + (mv === null || !cls(mv) ? "" : " " + cls(mv)) + '">' + fmtPct(mv) + '</span><span class="perf-tile-l">' + esc(tr("rescal.mret")) + "</span></div>" +
         '<div class="perf-tile"><span class="perf-tile-v">' + (mt === null ? "—" : mt) + '</span><span class="perf-tile-l">' + esc(tr("rescal.mtrades")) + "</span></div>" +
-        '<div class="perf-tile"><span class="perf-tile-v' + (acc === null || !cls(acc) ? "" : " " + cls(acc)) + '">' + fmtPctBar(acc) + '</span><span class="perf-tile-l">' + esc(tr("rescal.macc")) + "</span></div></div>" +
+        '<div class="perf-tile"><span class="perf-tile-v' + (acc === null || !cls(acc) ? "" : " " + cls(acc)) + '">' + fmtPctBar(acc) + '</span><span class="perf-tile-l">' + esc(tr("rescal.macc")) + info(tr("rescal.maccTip")) + "</span></div></div>" +
       '<div class="rescal-grid">' + head + cells + "</div>" +
       '<ul class="rescal-list">' + (mlist || '<li class="rescal-empty">' + esc(tr("rescal.empty")) + "</li>") + "</ul>" +
       '<p class="rescal-hint">' + esc(tr("rescal.hint")) + "</p>" +
