@@ -5,7 +5,7 @@
   "end": "2026-12-11"
  },
  "ytd_account_pct": 84.13,
- "ytd_spy_pct": 3.49,
+ "ytd_spy_pct": 4.3,
  "series": [
   {
    "date": "2025-12-31",
@@ -334,1111 +334,1111 @@
   {
    "date": "2026-03-20",
    "account_pct": 40.15,
-   "spy_pct": -4.95,
+   "spy_pct": -4.69,
    "ibov_pct": 14.74
   },
   {
    "date": "2026-03-23",
    "account_pct": 38.87,
-   "spy_pct": -3.86,
+   "spy_pct": -3.59,
    "ibov_pct": 16.41
   },
   {
    "date": "2026-03-24",
    "account_pct": 43.16,
-   "spy_pct": -4.22,
+   "spy_pct": -3.95,
    "ibov_pct": 18.54
   },
   {
    "date": "2026-03-25",
    "account_pct": 42.39,
-   "spy_pct": -3.69,
+   "spy_pct": -3.43,
    "ibov_pct": 20.44
   },
   {
    "date": "2026-03-26",
    "account_pct": 44.71,
-   "spy_pct": -5.37,
+   "spy_pct": -5.11,
    "ibov_pct": 18.6
   },
   {
    "date": "2026-03-27",
    "account_pct": 47.28,
-   "spy_pct": -6.95,
+   "spy_pct": -6.69,
    "ibov_pct": 17.87
   },
   {
    "date": "2026-03-30",
    "account_pct": 48.41,
-   "spy_pct": -7.32,
+   "spy_pct": -7.06,
    "ibov_pct": 17.84
   },
   {
    "date": "2026-03-31",
    "account_pct": 46.95,
-   "spy_pct": -4.61,
+   "spy_pct": -4.34,
    "ibov_pct": 22.7
   },
   {
    "date": "2026-04-01",
    "account_pct": 45.42,
-   "spy_pct": -3.92,
+   "spy_pct": -3.65,
    "ibov_pct": 23.93
   },
   {
    "date": "2026-04-02",
    "account_pct": 42.01,
-   "spy_pct": -3.81,
+   "spy_pct": -3.54,
    "ibov_pct": 23.95
   },
   {
    "date": "2026-04-06",
    "account_pct": 43.64,
-   "spy_pct": -3.37,
+   "spy_pct": -3.11,
    "ibov_pct": 24.46
   },
   {
    "date": "2026-04-07",
    "account_pct": 44.32,
-   "spy_pct": -3.3,
+   "spy_pct": -3.03,
    "ibov_pct": 24.23
   },
   {
    "date": "2026-04-08",
    "account_pct": 38.02,
-   "spy_pct": -0.88,
+   "spy_pct": -0.6,
    "ibov_pct": 28.08
   },
   {
    "date": "2026-04-09",
    "account_pct": 36.88,
-   "spy_pct": -0.26,
+   "spy_pct": 0.02,
    "ibov_pct": 30.14
   },
   {
    "date": "2026-04-10",
    "account_pct": 37.7,
-   "spy_pct": -0.36,
+   "spy_pct": -0.09,
    "ibov_pct": 31.61
   },
   {
    "date": "2026-04-13",
    "account_pct": 34.56,
-   "spy_pct": 0.65,
+   "spy_pct": 0.93,
    "ibov_pct": 34.74
   },
   {
    "date": "2026-04-14",
    "account_pct": 35.05,
-   "spy_pct": 1.84,
+   "spy_pct": 2.12,
    "ibov_pct": 35.45
   },
   {
    "date": "2026-04-15",
    "account_pct": 36.09,
-   "spy_pct": 2.66,
+   "spy_pct": 2.94,
    "ibov_pct": 34.62
   },
   {
    "date": "2026-04-16",
    "account_pct": 35.34,
-   "spy_pct": 2.93,
+   "spy_pct": 3.21,
    "ibov_pct": 34.13
   },
   {
    "date": "2026-04-17",
    "account_pct": 36.83,
-   "spy_pct": 4.16,
+   "spy_pct": 4.45,
    "ibov_pct": 33.39
   },
   {
    "date": "2026-04-20",
    "account_pct": 36.43,
-   "spy_pct": 3.92,
+   "spy_pct": 4.21,
    "ibov_pct": 34.6
   },
   {
    "date": "2026-04-21",
    "account_pct": 36.67,
-   "spy_pct": 3.26,
+   "spy_pct": 3.55,
    "ibov_pct": 33.11
   },
   {
    "date": "2026-04-22",
    "account_pct": 35.65,
-   "spy_pct": 4.34,
+   "spy_pct": 4.63,
    "ibov_pct": 31.51
   },
   {
    "date": "2026-04-23",
    "account_pct": 43.01,
-   "spy_pct": 3.91,
+   "spy_pct": 4.2,
    "ibov_pct": 29.29
   },
   {
    "date": "2026-04-24",
    "account_pct": 38.9,
-   "spy_pct": 4.74,
+   "spy_pct": 5.03,
    "ibov_pct": 28.86
   },
   {
    "date": "2026-04-27",
    "account_pct": 40.04,
-   "spy_pct": 4.87,
+   "spy_pct": 5.16,
    "ibov_pct": 28.88
   },
   {
    "date": "2026-04-28",
    "account_pct": 38.65,
-   "spy_pct": 4.36,
+   "spy_pct": 4.65,
    "ibov_pct": 28.36
   },
   {
    "date": "2026-04-29",
    "account_pct": 40.74,
-   "spy_pct": 4.32,
+   "spy_pct": 4.61,
    "ibov_pct": 25.14
   },
   {
    "date": "2026-04-30",
    "account_pct": 38.74,
-   "spy_pct": 5.39,
+   "spy_pct": 5.68,
    "ibov_pct": 28.11
   },
   {
    "date": "2026-05-01",
    "account_pct": 38.78,
-   "spy_pct": 5.7,
+   "spy_pct": 5.99,
    "ibov_pct": 28.11
   },
   {
    "date": "2026-05-04",
    "account_pct": 40.04,
-   "spy_pct": 5.27,
+   "spy_pct": 5.57,
    "ibov_pct": 26.55
   },
   {
    "date": "2026-05-05",
    "account_pct": 40.36,
-   "spy_pct": 6.13,
+   "spy_pct": 6.43,
    "ibov_pct": 28.82
   },
   {
    "date": "2026-05-06",
    "account_pct": 40.16,
-   "spy_pct": 7.68,
+   "spy_pct": 7.98,
    "ibov_pct": 29.33
   },
   {
    "date": "2026-05-07",
    "account_pct": 39.18,
-   "spy_pct": 7.27,
+   "spy_pct": 7.57,
    "ibov_pct": 25.93
   },
   {
    "date": "2026-05-08",
    "account_pct": 38.7,
-   "spy_pct": 8.19,
+   "spy_pct": 8.49,
    "ibov_pct": 26.54
   },
   {
    "date": "2026-05-11",
    "account_pct": 40.68,
-   "spy_pct": 8.4,
+   "spy_pct": 8.7,
    "ibov_pct": 26.01
   },
   {
    "date": "2026-05-12",
    "account_pct": 41.79,
-   "spy_pct": 8.23,
+   "spy_pct": 8.53,
    "ibov_pct": 24.84
   },
   {
    "date": "2026-05-13",
    "account_pct": 42.06,
-   "spy_pct": 8.87,
+   "spy_pct": 9.17,
    "ibov_pct": 19.79
   },
   {
    "date": "2026-05-14",
    "account_pct": 41.57,
-   "spy_pct": 9.7,
+   "spy_pct": 10.01,
    "ibov_pct": 21.14
   },
   {
    "date": "2026-05-15",
    "account_pct": 41.06,
-   "spy_pct": 8.37,
+   "spy_pct": 8.67,
    "ibov_pct": 20.41
   },
   {
    "date": "2026-05-18",
    "account_pct": 40.71,
-   "spy_pct": 8.3,
+   "spy_pct": 8.6,
    "ibov_pct": 20.16
   },
   {
    "date": "2026-05-19",
    "account_pct": 40.91,
-   "spy_pct": 7.58,
+   "spy_pct": 7.88,
    "ibov_pct": 17.1
   },
   {
    "date": "2026-05-20",
    "account_pct": 40.3,
-   "spy_pct": 8.74,
+   "spy_pct": 9.04,
    "ibov_pct": 20.28
   },
   {
    "date": "2026-05-21",
    "account_pct": 30.91,
-   "spy_pct": 8.94,
+   "spy_pct": 9.24,
    "ibov_pct": 20.35
   },
   {
    "date": "2026-05-22",
    "account_pct": 29.96,
-   "spy_pct": 9.35,
+   "spy_pct": 9.65,
    "ibov_pct": 19.37
   },
   {
    "date": "2026-05-26",
    "account_pct": 31.2,
-   "spy_pct": 10.02,
+   "spy_pct": 10.33,
    "ibov_pct": 18.98
   },
   {
    "date": "2026-05-27",
    "account_pct": 29.77,
-   "spy_pct": 10.04,
+   "spy_pct": 10.35,
    "ibov_pct": 17.74
   },
   {
    "date": "2026-05-28",
    "account_pct": 26.56,
-   "spy_pct": 10.68,
+   "spy_pct": 10.98,
    "ibov_pct": 17.78
   },
   {
    "date": "2026-05-29",
    "account_pct": 11.43,
-   "spy_pct": 10.92,
+   "spy_pct": 11.23,
    "ibov_pct": 16.92
   },
   {
    "date": "2026-06-01",
    "account_pct": 1.56,
-   "spy_pct": 11.22,
+   "spy_pct": 11.53,
    "ibov_pct": 16.15
   },
   {
    "date": "2026-06-02",
    "account_pct": -2.79,
-   "spy_pct": 11.37,
+   "spy_pct": 11.68,
    "ibov_pct": 17.92
   },
   {
    "date": "2026-06-03",
    "account_pct": 8.11,
-   "spy_pct": 10.55,
+   "spy_pct": 10.86,
    "ibov_pct": 14.02
   },
   {
    "date": "2026-06-04",
    "account_pct": 10.28,
-   "spy_pct": 11.02,
+   "spy_pct": 11.32,
    "ibov_pct": 14.39
   },
   {
    "date": "2026-06-05",
    "account_pct": 18.51,
-   "spy_pct": 8.1,
+   "spy_pct": 8.4,
    "ibov_pct": 13.51
   },
   {
    "date": "2026-06-08",
    "account_pct": 20.69,
-   "spy_pct": 8.43,
+   "spy_pct": 8.73,
    "ibov_pct": 10.18
   },
   {
    "date": "2026-06-09",
    "account_pct": 25.43,
-   "spy_pct": 8.15,
+   "spy_pct": 8.45,
    "ibov_pct": 11.2
   },
   {
    "date": "2026-06-10",
    "account_pct": 28.5,
-   "spy_pct": 6.41,
+   "spy_pct": 6.7,
    "ibov_pct": 10.38
   },
   {
    "date": "2026-06-11",
    "account_pct": 24.91,
-   "spy_pct": 8.27,
+   "spy_pct": 8.57,
    "ibov_pct": 13.98
   },
   {
    "date": "2026-06-12",
    "account_pct": 24.34,
-   "spy_pct": 8.81,
+   "spy_pct": 9.12,
    "ibov_pct": 13.74
   },
   {
    "date": "2026-06-15",
    "account_pct": 19.82,
-   "spy_pct": 10.63,
+   "spy_pct": 10.94,
    "ibov_pct": 14.12
   },
   {
    "date": "2026-06-16",
    "account_pct": 24.12,
-   "spy_pct": 10.01,
+   "spy_pct": 10.31,
    "ibov_pct": 13.01
   },
   {
    "date": "2026-06-17",
    "account_pct": 31.43,
-   "spy_pct": 8.68,
+   "spy_pct": 8.98,
    "ibov_pct": 11.78
   },
   {
    "date": "2026-06-18",
    "account_pct": 29.48,
-   "spy_pct": 9.57,
+   "spy_pct": 10.16,
    "ibov_pct": 10.38
   },
   {
    "date": "2026-06-22",
    "account_pct": 25.16,
-   "spy_pct": 9.17,
+   "spy_pct": 9.76,
    "ibov_pct": 12.29
   },
   {
    "date": "2026-06-23",
    "account_pct": 28.36,
-   "spy_pct": 7.61,
+   "spy_pct": 8.18,
    "ibov_pct": 11.98
   },
   {
    "date": "2026-06-24",
    "account_pct": 24.92,
-   "spy_pct": 7.5,
+   "spy_pct": 8.07,
    "ibov_pct": 11.28
   },
   {
    "date": "2026-06-25",
    "account_pct": 22.11,
-   "spy_pct": 7.5,
+   "spy_pct": 8.07,
    "ibov_pct": 12.54
   },
   {
    "date": "2026-06-26",
    "account_pct": 20.08,
-   "spy_pct": 7.45,
+   "spy_pct": 8.02,
    "ibov_pct": 13.39
   },
   {
    "date": "2026-06-29",
    "account_pct": 6.07,
-   "spy_pct": 8.71,
+   "spy_pct": 9.29,
    "ibov_pct": 13.6
   },
   {
    "date": "2026-06-30",
    "account_pct": 5.24,
-   "spy_pct": 9.58,
+   "spy_pct": 10.16,
    "ibov_pct": 12.98
   },
   {
    "date": "2026-07-01",
    "account_pct": 6.11,
-   "spy_pct": 9.35,
+   "spy_pct": 9.93,
    "ibov_pct": 11.77
   },
   {
    "date": "2026-07-02",
    "account_pct": 3.83,
-   "spy_pct": 9.35,
+   "spy_pct": 9.93,
    "ibov_pct": 12.45
   },
   {
    "date": "2026-07-06",
    "account_pct": -0.31,
-   "spy_pct": 10.15,
+   "spy_pct": 10.74,
    "ibov_pct": 13.95
   },
   {
    "date": "2026-07-07",
    "account_pct": -5.05,
-   "spy_pct": 9.66,
+   "spy_pct": 10.25,
    "ibov_pct": 13.07
   },
   {
    "date": "2026-07-08",
    "account_pct": -2.9,
-   "spy_pct": 9.36,
+   "spy_pct": 9.94,
    "ibov_pct": 12.33
   },
   {
    "date": "2026-07-09",
    "account_pct": -0.96,
-   "spy_pct": 10.25,
+   "spy_pct": 10.84,
    "ibov_pct": 14.36
   },
   {
    "date": "2026-07-10",
    "account_pct": 3.99,
-   "spy_pct": 10.72,
+   "spy_pct": 11.31,
    "ibov_pct": 17.75
   },
   {
    "date": "2026-07-13",
    "account_pct": 6.59,
-   "spy_pct": 9.85,
+   "spy_pct": 10.43,
    "ibov_pct": 16.03
   },
   {
    "date": "2026-07-14",
    "account_pct": 30.37,
-   "spy_pct": 10.26,
+   "spy_pct": 10.85,
    "ibov_pct": 18.0
   },
   {
    "date": "2026-07-15",
    "account_pct": 32.89,
-   "spy_pct": 10.69,
+   "spy_pct": 11.28,
    "ibov_pct": 17.51
   },
   {
    "date": "2026-07-16",
    "account_pct": 37.7,
-   "spy_pct": 10.12,
+   "spy_pct": 10.71,
    "ibov_pct": 15.53
   },
   {
    "date": "2026-07-17",
    "account_pct": 39.06,
-   "spy_pct": 9.01,
+   "spy_pct": 9.59,
    "ibov_pct": 15.46
   },
   {
    "date": "2026-07-20",
    "account_pct": 44.33,
-   "spy_pct": 8.8,
+   "spy_pct": 9.38,
    "ibov_pct": 15.44
   },
   {
    "date": "2026-07-21",
    "account_pct": 21.55,
-   "spy_pct": 9.77,
+   "spy_pct": 10.35,
    "ibov_pct": 15.79
   },
   {
    "date": "2026-07-22",
    "account_pct": 24.78,
-   "spy_pct": 9.62,
+   "spy_pct": 10.2,
    "ibov_pct": 19.2
   },
   {
    "date": "2026-07-23",
    "account_pct": 29.09,
-   "spy_pct": 8.3,
+   "spy_pct": 8.87,
    "ibov_pct": 17.84
   },
   {
    "date": "2026-07-24",
    "account_pct": 50.06,
-   "spy_pct": 8.36,
+   "spy_pct": 8.94,
    "ibov_pct": 16.06
   },
   {
    "date": "2026-07-27",
    "account_pct": 50.06,
-   "spy_pct": 8.38,
+   "spy_pct": 8.95,
    "ibov_pct": 16.32
   },
   {
    "date": "2026-07-28",
    "account_pct": 50.06,
-   "spy_pct": 8.61,
+   "spy_pct": 9.18,
    "ibov_pct": 16.82
   },
   {
    "date": "2026-07-29",
    "account_pct": 50.06,
-   "spy_pct": 6.96,
+   "spy_pct": 7.53,
    "ibov_pct": 15.27
   },
   {
    "date": "2026-07-30",
    "account_pct": 50.06,
-   "spy_pct": 8.74,
+   "spy_pct": 9.31,
    "ibov_pct": 18.57
   },
   {
    "date": "2026-07-31",
    "account_pct": 50.06,
-   "spy_pct": 9.5,
+   "spy_pct": 10.09,
    "ibov_pct": 19.13
   },
   {
    "date": "2026-08-03",
    "account_pct": 50.06,
-   "spy_pct": 11.13,
+   "spy_pct": 11.72,
    "ibov_pct": 18.55
   },
   {
    "date": "2026-08-04",
    "account_pct": 50.06,
-   "spy_pct": 13.11,
+   "spy_pct": 13.72,
    "ibov_pct": 17.55
   },
   {
    "date": "2026-08-05",
    "account_pct": 50.48,
-   "spy_pct": 12.93,
+   "spy_pct": 13.53,
    "ibov_pct": 17.55
   },
   {
    "date": "2026-08-06",
    "account_pct": 50.48,
-   "spy_pct": 12.73,
+   "spy_pct": 13.33,
    "ibov_pct": 16.49
   },
   {
    "date": "2026-08-07",
    "account_pct": 50.48,
-   "spy_pct": 13.43,
+   "spy_pct": 14.03,
    "ibov_pct": 14.48
   },
   {
    "date": "2026-08-10",
    "account_pct": 50.48,
-   "spy_pct": 13.37,
+   "spy_pct": 13.98,
    "ibov_pct": 14.61
   },
   {
    "date": "2026-08-11",
    "account_pct": 50.48,
-   "spy_pct": 13.01,
+   "spy_pct": 13.61,
    "ibov_pct": 10.29
   },
   {
    "date": "2026-08-12",
    "account_pct": 50.48,
-   "spy_pct": 13.31,
+   "spy_pct": 13.91,
    "ibov_pct": 9.57
   },
   {
    "date": "2026-08-13",
    "account_pct": 50.48,
-   "spy_pct": 14.05,
+   "spy_pct": 14.66,
    "ibov_pct": 9.22
   },
   {
    "date": "2026-08-14",
    "account_pct": 50.48,
-   "spy_pct": 13.87,
+   "spy_pct": 14.48,
    "ibov_pct": 9.11
   },
   {
    "date": "2026-08-17",
    "account_pct": 50.48,
-   "spy_pct": 13.29,
+   "spy_pct": 13.89,
    "ibov_pct": 8.96
   },
   {
    "date": "2026-08-18",
    "account_pct": 50.48,
-   "spy_pct": 12.51,
+   "spy_pct": 13.11,
    "ibov_pct": 8.42
   },
   {
    "date": "2026-08-19",
    "account_pct": 50.48,
-   "spy_pct": 12.76,
+   "spy_pct": 13.36,
    "ibov_pct": 10.19
   },
   {
    "date": "2026-08-20",
    "account_pct": 50.48,
-   "spy_pct": 11.8,
+   "spy_pct": 12.39,
    "ibov_pct": 9.9
   },
   {
    "date": "2026-08-21",
    "account_pct": 50.48,
-   "spy_pct": 12.29,
+   "spy_pct": 12.88,
    "ibov_pct": 11.94
   },
   {
    "date": "2026-08-24",
    "account_pct": 50.48,
-   "spy_pct": 11.97,
+   "spy_pct": 12.57,
    "ibov_pct": 13.35
   },
   {
    "date": "2026-08-25",
    "account_pct": 50.48,
-   "spy_pct": 12.34,
+   "spy_pct": 12.93,
    "ibov_pct": 15.29
   },
   {
    "date": "2026-08-26",
    "account_pct": 50.48,
-   "spy_pct": 12.31,
+   "spy_pct": 12.91,
    "ibov_pct": 15.28
   },
   {
    "date": "2026-08-27",
    "account_pct": 50.48,
-   "spy_pct": 13.12,
+   "spy_pct": 13.72,
    "ibov_pct": 15.33
   },
   {
    "date": "2026-08-28",
    "account_pct": 50.48,
-   "spy_pct": 12.84,
+   "spy_pct": 13.44,
    "ibov_pct": 15.68
   },
   {
    "date": "2026-08-31",
    "account_pct": 50.48,
-   "spy_pct": 12.47,
+   "spy_pct": 13.07,
    "ibov_pct": 16.37
   },
   {
    "date": "2026-09-01",
    "account_pct": 50.62,
-   "spy_pct": 11.68,
+   "spy_pct": 12.28,
    "ibov_pct": 18.56
   },
   {
    "date": "2026-09-02",
    "account_pct": 50.68,
-   "spy_pct": 12.2,
+   "spy_pct": 12.8,
    "ibov_pct": 23.6
   },
   {
    "date": "2026-09-03",
    "account_pct": 50.3,
-   "spy_pct": 13.39,
+   "spy_pct": 14.0,
    "ibov_pct": 23.39
   },
   {
    "date": "2026-09-04",
    "account_pct": 50.02,
-   "spy_pct": 12.98,
+   "spy_pct": 13.58,
    "ibov_pct": 23.36
   },
   {
    "date": "2026-09-08",
    "account_pct": 50.07,
-   "spy_pct": 12.33,
+   "spy_pct": 12.93,
    "ibov_pct": 25.24
   },
   {
    "date": "2026-09-09",
    "account_pct": 50.73,
-   "spy_pct": 11.79,
+   "spy_pct": 12.38,
    "ibov_pct": 23.62
   },
   {
    "date": "2026-09-10",
    "account_pct": 52.96,
-   "spy_pct": 11.15,
+   "spy_pct": 11.74,
    "ibov_pct": 25.4
   },
   {
    "date": "2026-09-11",
    "account_pct": 52.48,
-   "spy_pct": 12.11,
+   "spy_pct": 12.7,
    "ibov_pct": 24.69
   },
   {
    "date": "2026-09-14",
    "account_pct": 53.82,
-   "spy_pct": 11.57,
+   "spy_pct": 12.16,
    "ibov_pct": 22.71
   },
   {
    "date": "2026-09-15",
    "account_pct": 54.98,
-   "spy_pct": 11.09,
+   "spy_pct": 11.68,
    "ibov_pct": 23.25
   },
   {
    "date": "2026-09-16",
    "account_pct": 56.48,
-   "spy_pct": 10.6,
+   "spy_pct": 11.18,
    "ibov_pct": 22.43
   },
   {
    "date": "2026-09-17",
    "account_pct": 52.69,
-   "spy_pct": 11.85,
+   "spy_pct": 12.45,
    "ibov_pct": 23.37
   },
   {
    "date": "2026-09-18",
    "account_pct": 50.36,
-   "spy_pct": 11.76,
+   "spy_pct": 12.64,
    "ibov_pct": 22.86
   },
   {
    "date": "2026-09-21",
    "account_pct": 37.79,
-   "spy_pct": 13.44,
+   "spy_pct": 14.33,
    "ibov_pct": 24.1
   },
   {
    "date": "2026-09-22",
    "account_pct": 34.77,
-   "spy_pct": 13.44,
+   "spy_pct": 14.33,
    "ibov_pct": 24.9
   },
   {
    "date": "2026-09-23",
    "account_pct": 39.34,
-   "spy_pct": 12.58,
+   "spy_pct": 13.46,
    "ibov_pct": 22.29
   },
   {
    "date": "2026-09-24",
    "account_pct": 40.07,
-   "spy_pct": 12.56,
+   "spy_pct": 13.44,
    "ibov_pct": 20.46
   },
   {
    "date": "2026-09-25",
    "account_pct": 38.18,
-   "spy_pct": 13.13,
+   "spy_pct": 14.02,
    "ibov_pct": 20.14
   },
   {
    "date": "2026-09-28",
    "account_pct": 42.38,
-   "spy_pct": 12.26,
+   "spy_pct": 13.14,
    "ibov_pct": 19.08
   },
   {
    "date": "2026-09-29",
    "account_pct": 41.68,
-   "spy_pct": 12.07,
+   "spy_pct": 12.95,
    "ibov_pct": 20.08
   },
   {
    "date": "2026-09-30",
    "account_pct": 41.14,
-   "spy_pct": 11.8,
+   "spy_pct": 12.68,
    "ibov_pct": 22.28
   },
   {
    "date": "2026-10-01",
    "account_pct": 39.47,
-   "spy_pct": 12.02,
+   "spy_pct": 12.9,
    "ibov_pct": 21.82
   },
   {
    "date": "2026-10-02",
    "account_pct": 35.69,
-   "spy_pct": 12.85,
+   "spy_pct": 13.73,
    "ibov_pct": 25.02
   },
   {
    "date": "2026-10-05",
    "account_pct": 31.72,
-   "spy_pct": 13.6,
+   "spy_pct": 14.49,
    "ibov_pct": 40.74
   },
   {
    "date": "2026-10-06",
    "account_pct": 29.4,
-   "spy_pct": 14.27,
+   "spy_pct": 15.16,
    "ibov_pct": 40.44
   },
   {
    "date": "2026-10-07",
    "account_pct": 31.6,
-   "spy_pct": 14.02,
+   "spy_pct": 14.91,
    "ibov_pct": 38.34
   },
   {
    "date": "2026-10-08",
    "account_pct": 37.37,
-   "spy_pct": 13.49,
+   "spy_pct": 14.37,
    "ibov_pct": 39.68
   },
   {
    "date": "2026-10-09",
    "account_pct": 35.93,
-   "spy_pct": 14.17,
+   "spy_pct": 15.07,
    "ibov_pct": 41.61
   },
   {
    "date": "2026-10-12",
    "account_pct": 39.76,
-   "spy_pct": 14.11,
+   "spy_pct": 15.0,
    "ibov_pct": 42.54
   },
   {
    "date": "2026-10-13",
    "account_pct": 40.9,
-   "spy_pct": 14.09,
+   "spy_pct": 14.98,
    "ibov_pct": 39.91
   },
   {
    "date": "2026-10-14",
    "account_pct": 50.42,
-   "spy_pct": 12.82,
+   "spy_pct": 13.71,
    "ibov_pct": 39.27
   },
   {
    "date": "2026-10-15",
    "account_pct": 50.72,
-   "spy_pct": 13.2,
+   "spy_pct": 14.08,
    "ibov_pct": 36.26
   },
   {
    "date": "2026-10-16",
    "account_pct": 59.53,
-   "spy_pct": 11.96,
+   "spy_pct": 12.84,
    "ibov_pct": 36.99
   },
   {
    "date": "2026-10-19",
    "account_pct": 55.71,
-   "spy_pct": 12.42,
+   "spy_pct": 13.3,
    "ibov_pct": 38.38
   },
   {
    "date": "2026-10-20",
    "account_pct": 55.14,
-   "spy_pct": 12.74,
+   "spy_pct": 13.62,
    "ibov_pct": 40.95
   },
   {
    "date": "2026-10-21",
    "account_pct": 52.14,
-   "spy_pct": 13.39,
+   "spy_pct": 14.28,
    "ibov_pct": 39.79
   },
   {
    "date": "2026-10-22",
    "account_pct": 59.77,
-   "spy_pct": 12.02,
+   "spy_pct": 12.9,
    "ibov_pct": 37.38
   },
   {
    "date": "2026-10-23",
    "account_pct": 61.25,
-   "spy_pct": 11.45,
+   "spy_pct": 12.32,
    "ibov_pct": 38.03
   },
   {
    "date": "2026-10-26",
    "account_pct": 56.1,
-   "spy_pct": 12.22,
+   "spy_pct": 13.1,
    "ibov_pct": 21.01
   },
   {
    "date": "2026-10-27",
    "account_pct": 55.88,
-   "spy_pct": 12.89,
+   "spy_pct": 13.78,
    "ibov_pct": 11.15
   },
   {
    "date": "2026-10-28",
    "account_pct": 54.64,
-   "spy_pct": 13.21,
+   "spy_pct": 14.09,
    "ibov_pct": 8.63
   },
   {
    "date": "2026-10-29",
    "account_pct": 57.43,
-   "spy_pct": 12.86,
+   "spy_pct": 13.74,
    "ibov_pct": 7.56
   },
   {
    "date": "2026-10-30",
    "account_pct": 59.67,
-   "spy_pct": 10.82,
+   "spy_pct": 11.69,
    "ibov_pct": 5.99
   },
   {
    "date": "2026-11-02",
    "account_pct": 61.2,
-   "spy_pct": 10.26,
+   "spy_pct": 11.12,
    "ibov_pct": 5.01
   },
   {
    "date": "2026-11-03",
    "account_pct": 58.92,
-   "spy_pct": 10.66,
+   "spy_pct": 11.53,
    "ibov_pct": 3.49
   },
   {
    "date": "2026-11-04",
    "account_pct": 58.45,
-   "spy_pct": 12.41,
+   "spy_pct": 13.29,
    "ibov_pct": 3.79
   },
   {
    "date": "2026-11-05",
    "account_pct": 71.37,
-   "spy_pct": 7.52,
+   "spy_pct": 8.36,
    "ibov_pct": 3.48
   },
   {
    "date": "2026-11-06",
    "account_pct": 69.9,
-   "spy_pct": 7.87,
+   "spy_pct": 8.71,
    "ibov_pct": 4.06
   },
   {
    "date": "2026-11-09",
    "account_pct": 62.76,
-   "spy_pct": 10.39,
+   "spy_pct": 11.26,
    "ibov_pct": 6.37
   },
   {
    "date": "2026-11-10",
    "account_pct": 64.11,
-   "spy_pct": 9.98,
+   "spy_pct": 10.84,
    "ibov_pct": 5.71
   },
   {
    "date": "2026-11-11",
    "account_pct": 57.79,
-   "spy_pct": 11.42,
+   "spy_pct": 12.29,
    "ibov_pct": 4.75
   },
   {
    "date": "2026-11-12",
    "account_pct": 58.61,
-   "spy_pct": 11.03,
+   "spy_pct": 11.9,
    "ibov_pct": 4.31
   },
   {
    "date": "2026-11-13",
    "account_pct": 63.63,
-   "spy_pct": 10.6,
+   "spy_pct": 11.46,
    "ibov_pct": 3.91
   },
   {
    "date": "2026-11-16",
    "account_pct": 68.35,
-   "spy_pct": 8.49,
+   "spy_pct": 9.34,
    "ibov_pct": 1.57
   },
   {
    "date": "2026-11-17",
    "account_pct": 71.54,
-   "spy_pct": 7.38,
+   "spy_pct": 8.22,
    "ibov_pct": -0.19
   },
   {
    "date": "2026-11-18",
    "account_pct": 72.09,
-   "spy_pct": 7.15,
+   "spy_pct": 7.98,
    "ibov_pct": -1.43
   },
   {
    "date": "2026-11-19",
    "account_pct": 78.54,
-   "spy_pct": 5.0,
+   "spy_pct": 5.82,
    "ibov_pct": -3.86
   },
   {
    "date": "2026-11-20",
    "account_pct": 88.63,
-   "spy_pct": 1.13,
+   "spy_pct": 1.92,
    "ibov_pct": -4.7
   },
   {
    "date": "2026-11-23",
    "account_pct": 77.35,
-   "spy_pct": 5.9,
+   "spy_pct": 6.73,
    "ibov_pct": -5.83
   },
   {
    "date": "2026-11-24",
    "account_pct": 82.27,
-   "spy_pct": 5.38,
+   "spy_pct": 6.21,
    "ibov_pct": -5.93
   },
   {
    "date": "2026-11-25",
    "account_pct": 77.23,
-   "spy_pct": 5.12,
+   "spy_pct": 5.94,
    "ibov_pct": -4.05
   },
   {
    "date": "2026-11-27",
    "account_pct": 68.31,
-   "spy_pct": 6.79,
+   "spy_pct": 7.63,
    "ibov_pct": 6.21
   },
   {
    "date": "2026-11-30",
    "account_pct": 64.65,
-   "spy_pct": 7.49,
+   "spy_pct": 8.33,
    "ibov_pct": 9.07
   },
   {
    "date": "2026-12-01",
    "account_pct": 59.51,
-   "spy_pct": 8.37,
+   "spy_pct": 9.21,
    "ibov_pct": 6.61
   },
   {
    "date": "2026-12-02",
    "account_pct": 62.11,
-   "spy_pct": 8.34,
+   "spy_pct": 9.19,
    "ibov_pct": 4.94
   },
   {
    "date": "2026-12-03",
    "account_pct": 58.89,
-   "spy_pct": 8.42,
+   "spy_pct": 9.26,
    "ibov_pct": 3.82
   },
   {
    "date": "2026-12-04",
    "account_pct": 69.37,
-   "spy_pct": 6.84,
+   "spy_pct": 7.68,
    "ibov_pct": 2.28
   },
   {
    "date": "2026-12-07",
    "account_pct": 74.66,
-   "spy_pct": 5.76,
+   "spy_pct": 6.59,
    "ibov_pct": 0.68
   },
   {
    "date": "2026-12-08",
    "account_pct": 73.13,
-   "spy_pct": 6.27,
+   "spy_pct": 7.1,
    "ibov_pct": 0.21
   },
   {
    "date": "2026-12-09",
    "account_pct": 71.8,
-   "spy_pct": 6.28,
+   "spy_pct": 7.11,
    "ibov_pct": 0.05
   },
   {
    "date": "2026-12-10",
    "account_pct": 86.3,
-   "spy_pct": 3.2,
+   "spy_pct": 4.0,
    "ibov_pct": -0.87
   },
   {
    "date": "2026-12-11",
    "account_pct": 84.13,
-   "spy_pct": 3.49,
+   "spy_pct": 4.3,
    "ibov_pct": -2.8
   }
  ],
@@ -1455,5 +1455,5 @@
   "2026-08-31"
  ],
  "external_flow_days": 11,
- "last_updated": "2026-12-14T07:30:08-03:00"
+ "last_updated": "2026-12-14T21:16:53-03:00"
 }
