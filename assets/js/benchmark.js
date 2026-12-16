@@ -74,7 +74,7 @@
     w = Math.max(280, w || 720);
     var small = w < 520;
     return small ? { W: w, H: Math.round(Math.max(240, Math.min(320, w * 0.78))), L: 54, R: 40, TOP: 14, B: 28, small: true }
-                 : { W: w, H: Math.round(Math.max(260, Math.min(340, w * 0.42))), L: 46, R: 176, TOP: 16, B: 30, small: false };
+                 : { W: w, H: Math.round(Math.max(260, Math.min(340, w * 0.42))), L: 46, R: 184, TOP: 16, B: 30, small: false };
   }
   function ytdTxt() { var b = document.querySelector("#perf-root .perf-big"); return b ? b.textContent : "número grande"; }
   function chart(s, D) {
@@ -102,17 +102,24 @@
     var last = s[n];
     var FR = D.small ? 11 : 17;   // raio da foto (assets/img/foto-marca.png, 72×72, redonda)
     var ya = y(last.account_pct), ys = y(last.spy_pct), yb = B3 ? y(last.ibov_pct) : 0, yc = CD ? y(last.cdi_pct) : 0;
-    // rótulos do fim das linhas: afasta os que ficariam a menos de 16 px um do outro
+    // rótulos do fim das linhas: afasta os que ficariam a menos de 20 px um do outro (16/12: mais folga, pedido do Rafael)
     var lab = [{ k: "a", y: ya }, { k: "s", y: ys }].concat(B3 ? [{ k: "b", y: yb }] : []).concat(CD ? [{ k: "c", y: yc }] : []).sort(function (m, q) { return m.y - q.y; });
-    for (var it = 0; it < 8; it++) for (var j = 1; j < lab.length; j++) { var dd = 16 - (lab[j].y - lab[j - 1].y); if (dd > 0) { lab[j - 1].y -= dd / 2; lab[j].y += dd / 2; } }
+    for (var it = 0; it < 8; it++) for (var j = 1; j < lab.length; j++) { var dd = 20 - (lab[j].y - lab[j - 1].y); if (dd > 0) { lab[j - 1].y -= dd / 2; lab[j].y += dd / 2; } }
     lab.forEach(function (m) { if (m.k === "a") ya = m.y; else if (m.k === "s") ys = m.y; else if (m.k === "b") yb = m.y; else yc = m.y; });
     // foto do Rafael (pedidos dele 08/12/2026): no computador, em cima do nome "Conta +X%"; no celular, que não
     // mostra os nomes, ao lado do fim da linha, ligada por um traço curto. Se não couber em cima, vai para baixo do nome.
     var fx, fy, ligar = D.small;
     if (D.small) { fx = x(n) + 10 + FR; fy = y(last.account_pct); }
     else {
-      fx = x(n) + 10 + FR; fy = ya - 13 - FR;
+      fx = x(n) + 16 + FR; fy = ya - 13 - FR;
       if (fy - FR < 2) fy = ya + 10 + FR;
+    }
+    // rótulo do fim da linha: traço fino da ponta da linha até o rótulo (quando ele foi afastado), nome discreto e valor na cor da série
+    function endLbl(yv, yl, cor, nome, val) {
+      var x0 = x(n) + 6, x1 = x(n) + 12;
+      var traco = Math.abs(yl - yv) > 1.5 ? '<path d="M' + x0 + " " + yv.toFixed(1) + "C" + (x0 + 4) + " " + yv.toFixed(1) + " " + (x1 - 4) + " " + yl.toFixed(1) + " " + x1 + " " + yl.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="1.2" stroke-opacity=".7"/>' : "";
+      if (!nome) return traco;
+      return traco + '<text x="' + (x(n) + 16) + '" y="' + (yl + 5) + '" class="bm-lbl"><tspan class="bm-lbl-n">' + esc(nome) + '</tspan> <tspan style="fill:' + cor + '">' + val + "</tspan></text>";
     }
     return '<svg class="bm-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t().kicker + ": " + t().acc + " " + fmt(last.account_pct) + ", " + t().spy + " " + fmt(last.spy_pct) + (B3 ? ", " + t().ibov + " " + fmt(last.ibov_pct) : "") + (CD ? ", " + t().cdi + " " + fmt(last.cdi_pct) : "")) + '">' +
       grid + ticks +
@@ -124,13 +131,14 @@
       '<circle cx="' + x(n) + '" cy="' + y(last.account_pct) + '" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/>' +
       '<g class="bm-foto" data-r="' + FR + '"><circle cx="' + fx + '" cy="' + fy + '" r="' + (FR + 2) + '" fill="#131920" stroke="' + C_ACC + '" stroke-width="2"/>' +
       '<image href="assets/img/foto-marca.png" x="' + (fx - FR).toFixed(1) + '" y="' + (fy - FR).toFixed(1) + '" width="' + (2 * FR) + '" height="' + (2 * FR) + '" preserveAspectRatio="xMidYMid slice"/></g>' +
-      '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
-      (B3 ? '<circle cx="' + x(n) + '" cy="' + y(last.ibov_pct) + '" r="4" fill="' + C_IBV + '" stroke="#131920" stroke-width="2"/>' : "") +
-      (CD ? '<circle cx="' + x(n) + '" cy="' + y(last.cdi_pct) + '" r="4" fill="' + C_CDI + '" stroke="#131920" stroke-width="2"/>' : "") +
-      (D.small ? "" : '<text x="' + (x(n) + 10) + '" y="' + (ya + 4) + '" class="bm-lbl bm-lbl-acc">' + fmt(last.account_pct) + "</text>" +
-      '<text x="' + (x(n) + 10) + '" y="' + (ys + 4) + '" class="bm-lbl">' + esc(t().spy) + " " + fmt(last.spy_pct) + "</text>" +
-      (B3 ? '<text x="' + (x(n) + 10) + '" y="' + (yb + 4) + '" class="bm-lbl">' + esc(t().ibov) + " " + fmt(last.ibov_pct) + "</text>" : "") +
-      (CD ? '<text x="' + (x(n) + 10) + '" y="' + (yc + 4) + '" class="bm-lbl">' + esc(t().cdi) + " " + fmt(last.cdi_pct) + "</text>" : "")) +
+      '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="3.5" fill="' + C_SPY + '" stroke="#131920" stroke-width="1.5"/>' +
+      (B3 ? '<circle cx="' + x(n) + '" cy="' + y(last.ibov_pct) + '" r="3.5" fill="' + C_IBV + '" stroke="#131920" stroke-width="1.5"/>' : "") +
+      (CD ? '<circle cx="' + x(n) + '" cy="' + y(last.cdi_pct) + '" r="3.5" fill="' + C_CDI + '" stroke="#131920" stroke-width="1.5"/>' : "") +
+      (D.small ? "" : '<text x="' + (x(n) + 16) + '" y="' + (ya + 5) + '" class="bm-lbl bm-lbl-acc" style="fill:' + C_ACC + '">' + fmt(last.account_pct) + "</text>" +
+      endLbl(y(last.account_pct), ya, C_ACC, "", "") +
+      endLbl(y(last.spy_pct), ys, C_SPY, t().spy, fmt(last.spy_pct)) +
+      (B3 ? endLbl(y(last.ibov_pct), yb, C_IBV, t().ibov, fmt(last.ibov_pct)) : "") +
+      (CD ? endLbl(y(last.cdi_pct), yc, C_CDI, t().cdi, fmt(last.cdi_pct)) : "")) +
       '<g class="bm-hover" style="display:none"><line class="bm-cross" y1="' + TOP + '" y2="' + (H - B) + '"/>' +
       '<circle class="bm-ha" r="4" fill="' + C_ACC + '" stroke="#131920" stroke-width="2"/><circle class="bm-hs" r="4" fill="' + C_SPY + '" stroke="#131920" stroke-width="2"/>' +
       (B3 ? '<circle class="bm-hb" r="4" fill="' + C_IBV + '" stroke="#131920" stroke-width="2"/>' : "") +
