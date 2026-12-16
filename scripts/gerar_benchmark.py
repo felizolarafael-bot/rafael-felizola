@@ -262,6 +262,68 @@ def curva_ibov(journal, d0, dias):
     return out
 
 
+URL_CDI = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial={i}&dataFinal={f}"
+
+
+def taxas_cdi(bruto):
+    """Lê a resposta do Banco Central (série 12, CDI em % ao dia) e devolve {data: taxa em %}. Erro se vier vazia ou estranha."""
+    out = {}
+    for x in json.loads(bruto):
+        d, m, a = x["data"].split("/")
+        v = float(str(x["valor"]).replace(",", "."))
+        if not (0 <= v < 1):   # CDI diário real fica perto de 0,05%
+            raise RuntimeError("CDI diário fora do razoável")
+        out[f"{a}-{m}-{d}"] = v
+    if len(out) < 20:
+        raise RuntimeError("CDI: poucas taxas na resposta")
+    return out
+
+
+def baixar_cdi(journal, ano):
+    ini = dt.date(ano - 1, 12, 15).strftime("%d/%m/%Y")
+    fim = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)).strftime("%d/%m/%Y")
+    r = urllib.request.Request(URL_CDI.format(i=ini, f=fim), headers={"User-Agent": "Mozilla/5.0 (my-site-benchmark)"})
+    with urllib.request.urlopen(r, timeout=60) as resp:
+        taxas = taxas_cdi(resp.read())   # confere antes de gravar
+    with open(os.path.join(journal, "cdi_hist.json"), "w", encoding="utf-8") as fh:
+        json.dump({"items": [{"date": d, "rate": v} for d, v in sorted(taxas.items())],
+                   "fonte": "Banco Central do Brasil, SGS série 12 (CDI, % ao dia)"}, fh)
+
+
+def curva_cdi(journal, d0, dias):
+    """Retorno acumulado dos juros brasileiros (CDI) EM DÓLAR desde d0, para cada dia da conta:
+    CDI acumulado em reais ÷ variação do dólar (reais por dólar). Dias sem taxa repetem o último valor.
+    None se falta o arquivo do CDI ou o câmbio."""
+    c_cdi, c_ibov = os.path.join(journal, "cdi_hist.json"), os.path.join(journal, "ibov_hist.json")
+    if not (os.path.exists(c_cdi) and os.path.exists(c_ibov)):
+        return None
+    with open(c_cdi, encoding="utf-8") as fh:
+        taxas = {x["date"]: x["rate"] for x in json.load(fh)["items"]}
+    with open(c_ibov, encoding="utf-8") as fh:
+        j = json.load(fh)
+    if not j.get("usdbrl"):
+        return None
+    cam = {x["date"]: x["close"] for x in j["usdbrl"]}
+    dc = sorted(cam)
+    def dolar(d):   # último câmbio em ou antes de d
+        i = bisect.bisect_right(dc, d) - 1
+        return cam[dc[i]] if i >= 0 else None
+    c0 = dolar(d0)
+    if c0 is None:
+        return None
+    ds = sorted(k for k in taxas if k > d0)
+    out, idx, j2 = {}, 1.0, 0
+    for d in sorted(dias):
+        while j2 < len(ds) and ds[j2] <= d:
+            idx *= 1 + taxas[ds[j2]] / 100
+            j2 += 1
+        c = dolar(d)
+        if c is None:
+            return None
+        out[d] = (idx * c0 / c - 1) * 100
+    return out
+
+
 def curva_spy(journal, d0, dias):
     with open(os.path.join(journal, "spy_navhist.xlsx"), "rb") as fh:
         nav = navs_spy(fh.read())
@@ -288,13 +350,17 @@ def gerar(journal, api=None):
     if ibov:
         for p in serie:
             p["ibov_pct"] = round(ibov[p["date"]], 2)
+    cdi = curva_cdi(journal, d0, [p["date"] for p in serie])
+    if cdi:
+        for p in serie:
+            p["cdi_pct"] = round(cdi[p["date"]], 2)
     if len(serie) < 20:
         raise RuntimeError("poucos dias em comum entre a conta e o SPY")
     for p in serie:
-        if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct", "ibov_pct") if k in p):
+        if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct", "ibov_pct", "cdi_pct") if k in p):
             raise RuntimeError("valor inválido na série")
     return {
-        "scope": "Retorno acumulado no ano da conta inteira contra o SPY e a B3 (Ibovespa em dólar). Só porcentagens.",
+        "scope": "Retorno acumulado no ano da conta inteira contra o SPY, a B3 (Ibovespa em dólar) e os juros brasileiros (CDI em dólar). Só porcentagens.",
         "period": {"start": serie[0]["date"], "end": serie[-1]["date"]},
         "ytd_account_pct": serie[-1]["account_pct"],
         "ytd_spy_pct": serie[-1]["spy_pct"],
@@ -308,6 +374,7 @@ def gerar(journal, api=None):
                            "esses dias contam com retorno zero, e o valor do acordo (03/09) entra como dinheiro de fora.",
             "spy": "SPY com dividendos reinvestidos: NAV diário oficial publicado pela State Street e dividendos na data ex.",
             **({"ibov": "B3 (índice Ibovespa) em dólar: fechamento diário do índice dividido pelo dólar do dia (reais por dólar), para comparar na mesma moeda da conta e do SPY. Índice de retorno total (dividendos reinvestidos). Dias sem pregão repetem o último valor."} if "ibov_pct" in serie[0] else {}),
+            **({"cdi": "Juros brasileiros (CDI) em dólar: CDI diário oficial do Banco Central acumulado em reais, dividido pela variação do dólar (reais por dólar) no mesmo período, para comparar na mesma moeda da conta e do SPY. Dias sem taxa repetem o último valor."} if "cdi_pct" in serie[0] else {}),
             "difference": "Este é o retorno sobre o patrimônio inteiro. O número do cartão No ano é sobre a margem utilizada e só de trades fechados; por isso os dois são diferentes.",
         },
         "adjusted_days": sorted(AJUSTES),
@@ -336,6 +403,13 @@ def validar(d):
             erros.append("Ibovespa fora do razoável")
         elif s[0]["ibov_pct"] != 0:
             erros.append("o Ibovespa não começa em zero")
+    if any("cdi_pct" in p for p in s):
+        if not all("cdi_pct" in p for p in s):
+            erros.append("CDI faltando em alguns dias")
+        elif any(not (-100 < p["cdi_pct"] < 200) for p in s):
+            erros.append("CDI fora do razoável")
+        elif s[0]["cdi_pct"] != 0:
+            erros.append("o CDI não começa em zero")
     texto = json.dumps(d, ensure_ascii=False)
     if re.search(r"\$|US\$|net-liquidating-value\"\s*:", texto):
         erros.append("arquivo contém valor em dólar")
@@ -364,6 +438,10 @@ def main():
                 baixar_ibov(a.journal, dt.datetime.now(gp.FUSO).year)
             except Exception as e:   # sem Ibovespa novo, usa o arquivo salvo; não derruba o SPY nem a conta
                 registrar(f"AVISO  Ibovespa não baixou ({type(e).__name__}: {e}); usando o arquivo salvo, se houver")
+            try:
+                baixar_cdi(a.journal, dt.datetime.now(gp.FUSO).year)
+            except Exception as e:   # sem CDI novo, usa o arquivo salvo; não derruba o resto
+                registrar(f"AVISO  CDI não baixou ({type(e).__name__}: {e}); usando o arquivo salvo, se houver")
         d = gerar(a.journal, api)
         erros = validar(d)
         if erros:
@@ -373,6 +451,7 @@ def main():
         os.replace(novo, os.path.join(a.site, "data", "benchmark.json"))
         registrar(f"OK  até {d['period']['end']} · conta {d['ytd_account_pct']}% · SPY {d['ytd_spy_pct']}%"
                   + (f" · Ibovespa {d['series'][-1]['ibov_pct']}%" if "ibov_pct" in d["series"][-1] else " · sem Ibovespa")
+                  + (f" · CDI {d['series'][-1]['cdi_pct']}%" if "cdi_pct" in d["series"][-1] else " · sem CDI")
                   + f" · {len(d['series'])} dias")
     except BaseException as e:
         if os.path.exists(novo):
