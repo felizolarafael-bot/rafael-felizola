@@ -1691,8 +1691,8 @@
    "date": "2026-12-15",
    "account_pct": 96.85,
    "spy_pct": 1.77,
-   "ibov_pct": -3.65,
-   "cdi_pct": 7.59
+   "ibov_pct": -4.29,
+   "cdi_pct": 7.64
   }
  ],
  "method": {
@@ -1709,5 +1709,5 @@
   "2026-08-31"
  ],
  "external_flow_days": 12,
- "last_updated": "2026-12-16T07:30:11-03:00"
+ "last_updated": "2026-12-16T19:30:09-03:00"
 }
