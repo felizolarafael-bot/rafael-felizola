@@ -2,10 +2,10 @@
  "scope": "Retorno acumulado no ano da conta inteira contra o SPY, a B3 (Ibovespa em dólar) e os juros brasileiros (CDI em dólar). Só porcentagens.",
  "period": {
   "start": "2025-12-31",
-  "end": "2026-12-16"
+  "end": "2026-12-17"
  },
- "ytd_account_pct": 91.54,
- "ytd_spy_pct": 2.97,
+ "ytd_account_pct": 76.08,
+ "ytd_spy_pct": 6.24,
  "series": [
   {
    "date": "2025-12-31",
@@ -1700,6 +1700,13 @@
    "spy_pct": 2.97,
    "ibov_pct": -3.81,
    "cdi_pct": 7.48
+  },
+  {
+   "date": "2026-12-17",
+   "account_pct": 76.08,
+   "spy_pct": 6.24,
+   "ibov_pct": -2.63,
+   "cdi_pct": 7.87
   }
  ],
  "method": {
@@ -1716,5 +1723,5 @@
   "2026-08-31"
  ],
  "external_flow_days": 12,
- "last_updated": "2026-12-17T23:30:11-03:00"
+ "last_updated": "2026-12-18T07:30:11-03:00"
 }
