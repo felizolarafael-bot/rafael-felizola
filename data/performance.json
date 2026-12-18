@@ -3,14 +3,14 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-12-16",
-  "margin_data_through": "2026-12-16"
+  "end": "2026-12-17",
+  "margin_data_through": "2026-12-17"
  },
- "ytd_return_on_margin_pct": 145.03,
- "ytd_closed_trades": 202,
- "ytd_win_rate_pct": 60.4,
- "ytd_kelly_pct": 30.58,
- "ytd_payoff": 1.328,
+ "ytd_return_on_margin_pct": 138.88,
+ "ytd_closed_trades": 205,
+ "ytd_win_rate_pct": 60.0,
+ "ytd_kelly_pct": 29.16,
+ "ytd_payoff": 1.297,
  "method": {
   "name": "P&L fechado sobre margem utilizada",
   "numerator": "Soma do P&L líquido dos trades fechados no período, pela data de fechamento, já com comissões e taxas. Calculado pelo TT Journal (1 trade = ciclo completo no ativo; cada rolagem fecha um trade e abre outro) a partir das transações oficiais da conta.",
@@ -79,8 +79,8 @@
   },
   {
    "month": "2026-12",
-   "return_on_margin_pct": 21.56,
-   "closed_trades": 18
+   "return_on_margin_pct": 17.88,
+   "closed_trades": 21
   }
  ],
  "daily": [
@@ -486,7 +486,7 @@
   },
   {
    "date": "2026-12-01",
-   "return_on_margin_pct": -0.85,
+   "return_on_margin_pct": -0.84,
    "closed_trades": 2
   },
   {
@@ -496,7 +496,7 @@
   },
   {
    "date": "2026-12-07",
-   "return_on_margin_pct": 2.59,
+   "return_on_margin_pct": 2.58,
    "closed_trades": 1
   },
   {
@@ -511,7 +511,7 @@
   },
   {
    "date": "2026-12-10",
-   "return_on_margin_pct": 1.68,
+   "return_on_margin_pct": 1.67,
    "closed_trades": 1
   },
   {
@@ -531,8 +531,13 @@
   },
   {
    "date": "2026-12-16",
-   "return_on_margin_pct": 17.79,
+   "return_on_margin_pct": 17.7,
    "closed_trades": 6
+  },
+  {
+   "date": "2026-12-17",
+   "return_on_margin_pct": -3.58,
+   "closed_trades": 3
   }
  ],
  "notes": [
@@ -542,6 +547,6 @@
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-12-17T22:30:04-03:00",
+ "last_updated": "2026-12-17T23:30:05-03:00",
  "timezone": "America/Fortaleza"
 }
