@@ -83,9 +83,11 @@
     var d = data || {};
     var hasBench = bench && Array.isArray(bench.series) && bench.series.length > 1;
 
-    // Número principal: conta inteira (se o arquivo da conta faltar, cai no retorno sobre a margem, como antes)
-    var big = hasBench ? num(bench.ytd_account_pct) : num(d.ytd_return_on_margin_pct);
-    var marginEff = num(d.ytd_return_on_margin_pct);
+    // Número principal: retorno sobre margem (pedido do Rafael 21/12/2026); a conta inteira vai para o primeiro bloco
+    // das métricas. Sem o arquivo de margem, o principal volta a ser a conta inteira.
+    var marginEff = num(d.ytd_return_on_margin_pct), accYtd = hasBench ? num(bench.ytd_account_pct) : null;
+    var bigM = marginEff !== null;
+    var big = bigM ? marginEff : accYtd;
 
     // Mês a mês
     var bars = "", foot = [];
@@ -113,7 +115,8 @@
     function tile(v, label, tip, cls) {
       tiles.push('<div class="perf-tile"><span class="perf-tile-v' + (cls ? " " + cls : "") + '">' + v + '</span><span class="perf-tile-l">' + esc(label) + (tip ? info(tip) : "") + "</span></div>");
     }
-    if (marginEff !== null) tile(fmtPct(marginEff), tr("perf.marginStat"), tr("perf.m.marginText"), marginEff > 0 ? "pos" : (marginEff < 0 ? "neg" : ""));
+    if (bigM && accYtd !== null) tile(fmtPct(accYtd), tr("perf.accStat"), tr("perf.twrTip"), accYtd > 0 ? "pos" : (accYtd < 0 ? "neg" : ""));
+    else if (!bigM && marginEff !== null) tile(fmtPct(marginEff), tr("perf.marginStat"), tr("perf.m.marginText"), marginEff > 0 ? "pos" : (marginEff < 0 ? "neg" : ""));
     if (num(d.ytd_win_rate_pct) !== null) tile(fmtN(d.ytd_win_rate_pct, 1) + "%", tr("perf.winrate"), "", num(d.ytd_win_rate_pct) >= 50 ? "pos" : "");
     if (num(d.ytd_payoff) !== null) tile(fmtN(d.ytd_payoff, 2), tr("perf.payoff"), tr("perf.payoffTip"), num(d.ytd_payoff) >= 1 ? "pos" : "");
     if (num(d.ytd_kelly_pct) !== null) tile(fmtN(d.ytd_kelly_pct, 1) + "%", tr("perf.kelly"), tr("perf.kelly.tip") + ". " + tr("perf.kellyNote"), num(d.ytd_kelly_pct) > 0 ? "pos" : "");
@@ -144,9 +147,9 @@
     var luStamp = luRaw ? fmtDate(luRaw) + " " + tr("footer.at") + " " + String(luRaw).slice(11, 16) : "";
     root.innerHTML =
       '<div class="perf-grid">' +
-        '<div class="card perf-ytd"><p class="perf-kicker">' + esc(tr(hasBench ? "perf.ytd" : "perf.ytdMargin")) + "</p>" +
+        '<div class="card perf-ytd"><p class="perf-kicker">' + esc(tr(bigM ? "perf.ytdOnMargin" : "perf.ytd")) + "</p>" +
           '<p class="perf-big ' + (big !== null && big < 0 ? "neg" : "pos") + '">' + fmtPct(big) + "</p>" +
-          '<p class="perf-sub">' + esc(tr(hasBench ? "perf.twr" : "perf.onMargin")) + info(tr(hasBench ? "perf.twrTip" : "perf.marginTip")) + "</p>" +
+          '<p class="perf-sub">' + esc(tr(bigM ? "perf.onMargin" : "perf.twr")) + info(tr(bigM ? "perf.marginTip" : "perf.twrTip")) + "</p>" +
           (tiles.length ? '<p class="perf-tiles-h">' + esc(tr("perf.metricsHead")) + '</p><div class="perf-tiles">' + tiles.join("") + "</div>" : "") +
           '<div class="perf-meta">' +
             (period ? "<p>" + period + (account ? " · " + esc(account) : "") + "</p>" : (account ? "<p>" + esc(account) + "</p>" : "")) +
