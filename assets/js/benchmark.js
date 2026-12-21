@@ -2,10 +2,10 @@
 // Regra: só desenha porcentagens que estão no arquivo. Nada é inventado aqui.
 (function () {
   "use strict";
-  var data = null, failed = false;
+  var data = null, failed = false, MARG = null;
   var T = {
     pt: {
-      kicker: "Conta inteira × S&P 500 no ano", kickerB3: "Conta inteira × S&P 500 e B3 no ano", kickerAll: "Conta inteira × S&P 500, B3 e juros BR no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500", ibov: "B3 em US$", cdi: "Juros BR em US$",
+      kicker: "Conta inteira × S&P 500 no ano", kickerB3: "Conta inteira × S&P 500 e B3 no ano", kickerAll: "Conta inteira × S&P 500, B3 e juros BR no ano", acc: "Minha conta", short: "Conta", spy: "S&P 500", ibov: "B3 em US$", cdi: "Juros BR em US$", margLbl: "Retorno sobre margem no ano (trades fechados)",
       sub: "Retorno acumulado sobre o patrimônio inteiro da conta. Depósitos e saques não contam como ganho nem como perda: só o resultado das operações entra neste número. S&P 500 medido pelo ETF SPY, com dividendos reinvestidos.",
       subB3: " A linha verde é a B3 (índice Ibovespa) convertida para dólar pelo câmbio do dia, com dividendos reinvestidos.",
       subCDI: " A linha roxa são os juros brasileiros (CDI) acumulados e convertidos para dólar pelo câmbio do dia.",
@@ -18,7 +18,7 @@
       pause: "Trecho reto de 27/07 a 31/08/2026: em 28/07 a corretora encerrou posições da conta, cancelou esses encerramentos em 31/08 e houve um acordo com ela em 03/09 (está nos extratos de julho a setembro, em Operações). Nesse período o retorno da conta é zero, e o valor do acordo entra como dinheiro de fora, não como ganho."
     },
     en: {
-      kicker: "Whole account × S&P 500 this year", kickerB3: "Whole account × S&P 500 and B3 this year", kickerAll: "Whole account × S&P 500, B3 and Brazil rates this year", acc: "My account", short: "Account", spy: "S&P 500", ibov: "B3 in US$", cdi: "Brazil rates in US$",
+      kicker: "Whole account × S&P 500 this year", kickerB3: "Whole account × S&P 500 and B3 this year", kickerAll: "Whole account × S&P 500, B3 and Brazil rates this year", acc: "My account", short: "Account", spy: "S&P 500", ibov: "B3 in US$", cdi: "Brazil rates in US$", margLbl: "Return on margin this year (closed trades)",
       sub: "Cumulative return on the whole account equity. Deposits and withdrawals count neither as gains nor as losses: only the result of the trades goes into this number. S&P 500 measured by the SPY ETF, with dividends reinvested.",
       subB3: " The green line is Brazil's B3 (Ibovespa index) converted to US dollars at the day's exchange rate, with dividends reinvested.",
       subCDI: " The purple line is Brazilian interest rates (CDI) compounded and converted to US dollars at the day's exchange rate.",
@@ -134,7 +134,7 @@
       '<circle cx="' + x(n) + '" cy="' + y(last.spy_pct) + '" r="3.5" fill="' + C_SPY + '" stroke="#131920" stroke-width="1.5"/>' +
       (B3 ? '<circle cx="' + x(n) + '" cy="' + y(last.ibov_pct) + '" r="3.5" fill="' + C_IBV + '" stroke="#131920" stroke-width="1.5"/>' : "") +
       (CD ? '<circle cx="' + x(n) + '" cy="' + y(last.cdi_pct) + '" r="3.5" fill="' + C_CDI + '" stroke="#131920" stroke-width="1.5"/>' : "") +
-      (D.small ? "" : '<text x="' + (x(n) + 16) + '" y="' + (ya + 5) + '" class="bm-lbl bm-lbl-acc" style="fill:' + C_ACC + '">' + fmt(last.account_pct) + "</text>" +
+      (D.small ? "" : '<text x="' + (x(n) + 16) + '" y="' + (ya + 5) + '" class="bm-lbl bm-lbl-acc" style="fill:' + C_ACC + '">' + (MARG !== null ? "<title>" + esc(t().margLbl) + "</title>" + fmt(MARG) : fmt(last.account_pct)) + "</text>" +
       endLbl(y(last.account_pct), ya, C_ACC, "", "") +
       endLbl(y(last.spy_pct), ys, C_SPY, t().spy, fmt(last.spy_pct)) +
       (B3 ? endLbl(y(last.ibov_pct), yb, C_IBV, t().ibov, fmt(last.ibov_pct)) : "") +
@@ -238,6 +238,11 @@
 
   document.addEventListener("langchange", render);
   document.addEventListener("perfrendered", render);
+  // número ao lado da foto = retorno sobre margem no ano (pedido do Rafael 21/12/2026); sem o arquivo, mostra a conta inteira
+  fetch("data/performance.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) { var v = j && j.ytd_return_on_margin_pct; if (typeof v === "number" && isFinite(v)) { MARG = v; if (data) render(); } })
+    .catch(function () {});
   fetch("data/benchmark.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) { data = j; render(); })
