@@ -1,0 +1,19 @@
+[
+  {
+    "day": "2026-12-22",
+    "time": "13h44",
+    "call": "neutro",
+    "layers": {
+      "Macro": null,
+      "Liquidez": 0,
+      "Dia": 0
+    },
+    "blocks": {
+      "Bolsa dos EUA": -1,
+      "Outras bolsas": -1,
+      "Commodities": 1,
+      "Proteção": 1,
+      "Cripto": 0
+    }
+  }
+]

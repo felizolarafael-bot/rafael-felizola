@@ -49,7 +49,7 @@
           <li><a href="#performance" data-i18n="nav.perf">Rendimentos</a></li>
           <li><a href="#trades" data-i18n="nav.trades">Operações</a></li>
           <li><a href="#mercurio" data-i18n="nav.gex">Mercúrio</a></li>
-          <li><a href="#calendar" data-i18n="nav.calendar">Calendário</a></li>
+          <li><a href="#farol">Farol</a></li>
           <li><a href="#insights" data-i18n="nav.insights">Artigos</a></li>
           <li><a href="#contact" data-i18n="nav.contact">Contato</a></li>
         </ul>
@@ -71,7 +71,7 @@
         <li><a href="#performance" data-i18n="nav.perf">Rendimentos</a></li>
         <li><a href="#trades" data-i18n="nav.trades">Operações</a></li>
         <li><a href="#mercurio" data-i18n="nav.gex">Mercúrio</a></li>
-        <li><a href="#calendar" data-i18n="nav.calendar">Calendário</a></li>
+        <li><a href="#farol">Farol</a></li>
         <li><a href="#insights" data-i18n="nav.insights">Artigos</a></li>
         <li><a href="#contact" data-i18n="nav.contact">Contato</a></li>
       </ul>
@@ -246,21 +246,18 @@
       </div>
     </section>
 
-    <!-- 6b. CALENDARIO ECONOMICO DOS EUA (datas das agendas oficiais em data/agenda-eua.json; horarios de Fortaleza) -->
-    <section id="calendar" class="section cal-section">
+    <!-- 6b. FAROL (morning call diario; edicao gerada todo dia util as 7h15
+         pelo workflow .github/workflows/farol.yml e servida de farol-edicao/) -->
+    <section id="farol" class="section cal-section">
       <div class="container">
         <header class="section-header">
-          <p class="eyebrow" data-i18n="cal.eyebrow">Calendário econômico</p>
-          <h2 data-i18n="cal.title">Agenda dos EUA</h2>
-          <p class="section-lead" data-i18n="cal.lead">Juros, emprego, inflação e PIB, e os dias em que a bolsa fecha ou abre por menos tempo.</p>
+          <p class="eyebrow">Morning call</p>
+          <h2>Farol</h2>
+          <p class="section-lead">A leitura do dia em macro, geopolítica e mercados, com a agenda econômica dentro. Edição nova todo dia útil, às 7h15 de Fortaleza.</p>
         </header>
-        <div id="cal-next" class="cal-next" aria-live="polite" hidden></div>
-        <p class="cal-src"><span data-i18n="cal.src">Horários de Fortaleza. Fontes oficiais:</span>
-          <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Fed</a> ·
-          <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener">BLS</a> ·
-          <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener">BEA</a> ·
-          <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a>.
-          <span data-i18n="cal.note">Não é recomendação de investimento.</span></p>
+        <iframe id="farol-frame" src="farol-edicao/" title="Farol — edição do dia" loading="lazy"
+          style="width:100%;height:1400px;border:1px solid rgba(128,128,128,.35);background:#faf8f3"></iframe>
+        <p class="cal-src">Não é recomendação de investimento. Resultados passados não garantem resultados futuros.</p>
       </div>
     </section>
 
@@ -325,7 +322,7 @@
   <script src="assets/js/trades.js?v=442b6f5ce0"></script>
   <script src="assets/js/rescal.js?v=81cf509753"></script>
   <script src="assets/js/insights.js?v=86a1d15ead"></script>
-  <script src="assets/js/calendario.js?v=82afa8d79d"></script>
+  <script src="assets/js/farol.js"></script>
   <script data-goatcounter="https://felizola.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
