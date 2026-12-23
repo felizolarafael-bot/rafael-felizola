@@ -7,6 +7,8 @@
   "use strict";
   var root = document.getElementById("farol-root");
   if (!root) return;
+  var SRC = {};   // fonte de cada marcador (series_src do farol.json): BLS, Tesouro dos EUA, Fed de NY ou FRED
+  function fonte(id) { return SRC[id] ? " Fonte: " + SRC[id] + "." : ""; }
 
   var BLOCKS = [
     ["Bolsa dos EUA", [["es", "S&P futuro", .25, 1], ["nq", "Nasdaq futuro", .4, 1], ["vix", "VIX", 3, -1]]],
@@ -51,7 +53,7 @@
         if (!series[x[0]]) return;
         var s = monthly(series[x[0]]), last = Object.keys(s).sort().slice(-1)[0], r = x[4](s, last);
         var up = x[0] === "ICSA" ? r[0] < r[1] : r[0] > r[1];
-        marks.push({ axis: x[1], name: x[2], why: x[5], up: up, text: r[2](r[0]) + " " + x[3] + " " + r[2](r[1]), ref: last.split("-").reverse().join("/") });
+        marks.push({ axis: x[1], name: x[2], why: x[5], up: up, text: r[2](r[0]) + " " + x[3] + " " + r[2](r[1]), ref: last.split("-").reverse().join("/"), src: fonte(x[0]) });
       } catch (e) { /* marcador sem dado fica de fora */ }
     });
     function maj(a) { var v = marks.filter(function (m) { return m.axis === a; }), u = v.filter(function (m) { return m.up; }).length; return u >= 2 ? true : v.length - u >= 2 ? false : null; }
@@ -68,20 +70,20 @@
     mk("dxy", "DXY (dólar)", .8, "O dólar financia o mundo. Quando sobe, a dívida em dólar pesa mais e a liquidez aperta.");
     mk("move", "MOVE (volatilidade dos Treasuries)", 5, "Treasury é a garantia dos empréstimos. Se oscila demais, vale menos como garantia e o crédito encolhe.");
     var a = last("WDTGAL"), b = last("WDTGAL", 5);
-    if (a != null && b != null) { var c = (a - b) / 1e9; out.push({ name: "TGA (conta do Tesouro)", lean: c >= 50 ? -1 : c <= -50 ? 1 : 0, text: "US$ " + num(a / 1e9, 0) + " bi, " + (c < 0 ? "−" : "+") + num(Math.abs(c), 0) + " bi em 4 semanas", why: "Quando o Tesouro enche o caixa, tira dinheiro do sistema. Quando gasta, devolve." }); }
+    if (a != null && b != null) { var c = (a - b) / 1e9; out.push({ name: "TGA (conta do Tesouro)", lean: c >= 50 ? -1 : c <= -50 ? 1 : 0, text: "US$ " + num(a / 1e9, 0) + " bi, " + (c < 0 ? "−" : "+") + num(Math.abs(c), 0) + " bi em 4 semanas", src: fonte("WDTGAL"), why: "Quando o Tesouro enche o caixa, tira dinheiro do sistema. Quando gasta, devolve." }); }
     var S = series.SOFR, E = series.EFFR;
     if (S && E) {
       var m = {}; E.t.forEach(function (t, i) { m[t] = E.c[i]; });
       for (var i = S.t.length - 1; i >= 0; i--) if (m[S.t[i]] != null) {
         var x = Math.round((S.c[i] - m[S.t[i]]) * 100);
-        out.push({ name: "SOFR menos Fed Funds", friction: x >= 5, lean: x >= 5 ? -1 : 0, text: (x < 0 ? "−" : "") + Math.abs(x) + " pontos-base; alerta a partir de 5", why: "Compara o custo do dinheiro com garantia e sem garantia. Se o SOFR abre para cima, falta caixa no repo." });
+        out.push({ name: "SOFR menos Fed Funds", friction: x >= 5, lean: x >= 5 ? -1 : 0, text: (x < 0 ? "−" : "") + Math.abs(x) + " pontos-base; alerta a partir de 5", src: fonte("SOFR"), why: "Compara o custo do dinheiro com garantia e sem garantia. Se o SOFR abre para cima, falta caixa no repo." });
         break;
       }
     }
     var r = last("RPONTTLD");
-    if (r != null) out.push({ name: "SRF (repo do Fed)", friction: r >= 1e10, lean: r >= 1e10 ? -1 : 0, text: "US$ " + num(r / 1e9, r >= 1e10 ? 0 : 1) + " bi; alerta a partir de 10 bi", why: "É a válvula de emergência. Banco que recorre a ela não achou dinheiro no mercado." });
+    if (r != null) out.push({ name: "SRF (repo do Fed)", friction: r >= 1e10, lean: r >= 1e10 ? -1 : 0, text: "US$ " + num(r / 1e9, r >= 1e10 ? 0 : 1) + " bi; alerta a partir de 10 bi", src: fonte("RPONTTLD"), why: "É a válvula de emergência. Banco que recorre a ela não achou dinheiro no mercado." });
     var M = series.M2SL;
-    if (M && M.c.length >= 13) { var f = (M.c[M.c.length - 1] / M.c[M.c.length - 13] - 1) * 100; out.push({ name: "M2 (dinheiro em circulação)", note: true, lean: 0, text: pct(f) + " em 12 meses", why: "É o pano de fundo da liquidez. Sai com atraso, então serve de contexto e não vota." }); }
+    if (M && M.c.length >= 13) { var f = (M.c[M.c.length - 1] / M.c[M.c.length - 13] - 1) * 100; out.push({ name: "M2 (dinheiro em circulação)", note: true, lean: 0, text: pct(f) + " em 12 meses", src: fonte("M2SL"), why: "É o pano de fundo da liquidez. Sai com atraso, então serve de contexto e não vota." }); }
     return out;
   }
 
@@ -139,11 +141,11 @@
     function miss() { return el("p", "Sem dado nesta atualização.", "fa-d"); }
     ["inf", "gro"].forEach(function (a) {
       var l = r.mac.marks.filter(function (m) { return m.axis === a; });
-      fill(a, l.length ? l.map(function (m) { return card(m.name, m.text + ". Dado de " + m.ref + ".", m.why, m.up ? "Acelerando" : "Desacelerando", m.up === (a === "gro") ? "on" : "off"); }) : [miss()]);
+      fill(a, l.length ? l.map(function (m) { return card(m.name, m.text + ". Dado de " + m.ref + "." + (m.src || ""), m.why, m.up ? "Acelerando" : "Desacelerando", m.up === (a === "gro") ? "on" : "off"); }) : [miss()]);
     });
     fill("quad", QUADS.map(function (q) { var c = el("div", "", q === r.mac.quad ? "now" : ""); c.appendChild(el("b", q[0] + " " + q[1])); c.appendChild(document.createTextNode(q[4])); return c; }));
     $("caps").textContent = r.mac.quad ? "Agora: " + r.mac.quad[0] + ". Tetos do Farol: " + r.mac.quad[5] + ". Nos testes, o quadrante não serviu para prever o mês seguinte com segurança." : "Sem maioria nos marcadores.";
-    fill("liq", r.gauges.length ? r.gauges.map(function (g) { return card(g.name, g.text + ".", g.why, g.note ? "Contexto" : g.lean > 0 ? "A favor" : g.lean < 0 ? "Contra" : "Neutro", g.lean > 0 ? "on" : g.lean < 0 ? "off" : ""); }) : [miss()]);
+    fill("liq", r.gauges.length ? r.gauges.map(function (g) { return card(g.name, g.text + "." + (g.src || ""), g.why, g.note ? "Contexto" : g.lean > 0 ? "A favor" : g.lean < 0 ? "Contra" : "Neutro", g.lean > 0 ? "on" : g.lean < 0 ? "off" : ""); }) : [miss()]);
     function g(n) { return r.gauges.filter(function (x) { return x.name.indexOf(n) === 0; })[0]; }
     var fr = [g("SOFR"), g("SRF")], tga = g("TGA");
     fill("check", [
@@ -193,6 +195,7 @@
   var data = null, agenda = null;
   function draw() {
     if (!data) return;
+    SRC = data.series_src || {};
     var r = compute(data.quotes || {}, new Date(), data.series || {});
     render(r, agenda);
     $("status").textContent = "Atualizado em " + stamp(data.generated_at) + " (Fortaleza). Cotações: " + ((data.sources && data.sources.quotes) || "Yahoo Finance") + ". Marcadores: " + ((data.sources && data.sources.series) || "FRED") + ".";
