@@ -1,7 +1,8 @@
 // Farol (23/12/2026, no lugar do Calendário econômico): o dia está risk-on ou risk-off, com os motivos,
 // os marcadores de inflação, crescimento e liquidez dos EUA, o quadrante macro, o checklist e a agenda.
 // Mesma conta da página "Farol" do Rafael no Claude. Os dados vêm de data/farol.json (gerado no PC dele por
-// scripts/gerar_farol.py com Yahoo Finance e FRED) e a agenda de data/agenda-eua.json. Texto só em português.
+// scripts/gerar_farol.py com Yahoo Finance e FRED) ou do ramo farol-dados (GitHub Actions), e a agenda de
+// data/agenda-eua.json. Texto só em português.
 (function () {
   "use strict";
   var root = document.getElementById("farol-root");
@@ -199,8 +200,19 @@
   }
   fetch("data/agenda-eua.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { agenda = j; draw(); }).catch(function () {});
-  fetch("data/farol.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) { data = j; draw(); })
-    .catch(function () { $("status").textContent = "Dados do Farol indisponíveis no momento."; });
+  // Duas fontes (23/12/2026): o ramo farol-dados, que o GitHub Actions atualiza sozinho (.github/workflows/farol.yml),
+  // e o data/farol.json do site, que o PC do Rafael publica. Vale a mais recente; se uma faltar, usa a outra.
+  var RAMO = "https://raw.githubusercontent.com/felizolarafael-bot/rafael-felizola/farol-dados/farol.json";
+  var pend = 2, falhou = 0;
+  function pega(url) {
+    fetch(url, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        if (j && j.quotes && (!data || Date.parse(j.generated_at) > Date.parse(data.generated_at))) { data = j; draw(); }
+      })
+      .catch(function () { falhou++; })
+      .then(function () { if (--pend === 0 && !data) $("status").textContent = "Dados do Farol indisponíveis no momento."; });
+  }
+  pega("data/farol.json?t=" + Date.now());
+  pega(RAMO + "?t=" + Date.now());
 })();
