@@ -419,7 +419,7 @@ def validar(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", action="store_true", help="baixar NAV do SPY e dividendos antes de gerar")
-    ap.add_argument("--journal", default=os.path.join(gp.RAIZ, "TT Journal"))
+    ap.add_argument("--journal", default=gp.pasta_journal())
     ap.add_argument("--site", default=os.path.join(gp.RAIZ, "My Site"))
     a = ap.parse_args()
     log = os.path.join(a.journal, "benchmark.log")
