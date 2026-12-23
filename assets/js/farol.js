@@ -191,14 +191,14 @@
     fill("events", out.length ? out : [el("p", "Sem datas guardadas para os próximos dias.", "fa-d")]);
   }
 
-  function stamp(iso) { var t = Date.parse(iso); return isFinite(t) ? new Date(t).toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }) : "—"; }
   var data = null, agenda = null;
   function draw() {
     if (!data) return;
     SRC = data.series_src || {};
     var r = compute(data.quotes || {}, new Date(), data.series || {});
     render(r, agenda);
-    $("status").textContent = "Atualizado em " + stamp(data.generated_at) + " (Fortaleza). Cotações: " + ((data.sources && data.sources.quotes) || "Yahoo Finance") + ". Marcadores: " + ((data.sources && data.sources.series) || "FRED") + ".";
+    // SITE-023: data e hora ficam no selo do título; aqui só as fontes
+    $("status").textContent = "Cotações: " + ((data.sources && data.sources.quotes) || "Yahoo Finance") + ". Marcadores: " + ((data.sources && data.sources.series) || "FRED") + ".";
     root.classList.add("ready");
   }
   fetch("data/agenda-eua.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })

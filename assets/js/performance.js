@@ -32,8 +32,8 @@
   function fmtDate(iso) {
     var p = String(iso).slice(0, 10).split("-");
     if (p.length !== 3) return esc(iso);
-    var m = MONTHS[lang()][+p[1] - 1];
-    return lang() === "pt" ? (+p[2]) + " " + m.toLowerCase() + " " + p[0] : m + " " + (+p[2]) + ", " + p[0];
+    // SITE-023 (23/12/2026): data em números, igual ao resto do site (dd/mm/aaaa; em inglês mm/dd/yyyy)
+    return lang() === "pt" ? p[2] + "/" + p[1] + "/" + p[0] : p[1] + "/" + p[2] + "/" + p[0];
   }
   // Maior queda do pico ao vale no retorno acumulado da conta inteira (serie diaria de data/benchmark.json)
   function maxDrawdown(series) {
@@ -143,8 +143,6 @@
 
     var dd = hasBench ? maxDrawdown(bench.series) : null;
     if (dd) tile(fmtPct(dd.pct), tr("perf.dd"), tr("perf.ddTip"), "neg");
-    var luRaw = (bench && bench.last_updated) || d.last_updated;
-    var luStamp = luRaw ? fmtDate(luRaw) + " " + tr("footer.at") + " " + String(luRaw).slice(11, 16) : "";
     root.innerHTML =
       '<div class="perf-grid">' +
         '<div class="card perf-ytd"><p class="perf-kicker">' + esc(tr(bigM ? "perf.ytdOnMargin" : "perf.ytd")) + "</p>" +
@@ -153,7 +151,6 @@
           (tiles.length ? '<p class="perf-tiles-h">' + esc(tr("perf.metricsHead")) + '</p><div class="perf-tiles">' + tiles.join("") + "</div>" : "") +
           '<div class="perf-meta">' +
             (period ? "<p>" + period + (account ? " · " + esc(account) : "") + "</p>" : (account ? "<p>" + esc(account) + "</p>" : "")) +
-            (luStamp ? "<p>" + esc(tr("perf.updated")) + " " + luStamp + " " + esc(tr("footer.tz")) + "</p>" : "") +
           "</div>" +
         "</div>" +
         '<div id="bench-root" class="bench"></div>' +
@@ -164,7 +161,7 @@
       "</div>" +
       '<details class="perf-method"><summary>' + esc(tr("perf.method")) + "</summary>" + rows +
         "</details>" +
-      '<p class="perf-foot">' + esc(tr("perf.updated")) + " " + ((bench && bench.last_updated) || d.last_updated ? fmtDate((bench && bench.last_updated) || d.last_updated) : "—") + " · " + esc(tr("perf.disclaimer")) + "</p>";
+      '<p class="perf-foot">' + esc(tr("perf.disclaimer")) + "</p>";   // SITE-023: a data fica só no selo do título
     if (ext) { var ft = root.querySelector(":scope > .perf-foot:last-child"); if (ft) root.insertBefore(ext, ft); }
     var su = document.getElementById("site-updated"), lu = (bench && bench.last_updated) || d.last_updated;
     if (su && lu) { su.textContent = tr("footer.updated") + " " + fmtDate(lu) + " " + tr("footer.at") + " " + String(lu).slice(11, 16) + " " + tr("footer.tz"); su.hidden = false; }

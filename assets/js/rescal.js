@@ -145,7 +145,7 @@
       '<div class="rescal-grid">' + head + cells + "</div>" +
       '<ul class="rescal-list">' + (mlist || '<li class="rescal-empty">' + esc(tr("rescal.empty")) + "</li>") + "</ul>" +
       '<p class="rescal-hint">' + esc(tr("rescal.hint")) + "</p>" +
-      '<p class="perf-foot rescal-foot">' + esc(tr("perf.disclaimer")) + "</p>";
+      "";   // SITE-023: o aviso legal aparece uma vez, no fim de Rendimentos
   }
 
   document.addEventListener("click", function (e) {
