@@ -17,6 +17,8 @@ Saída: código 0 = OK, 1 = erro (o arquivo do site não muda).
 import argparse, datetime as dt, json, os, runpy, shutil, sys, tempfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 01 Trading
+_J = [os.path.join(RAIZ, n) for n in ("Mytraderjornal", "TT Journal") if os.path.isdir(os.path.join(RAIZ, n))]   # 21/12/2026: pasta renomeada
+JOURNAL = _J[0] if _J else os.path.join(RAIZ, "Mytraderjornal")
 FUSO = dt.timezone(dt.timedelta(hours=-3))
 
 
@@ -71,7 +73,7 @@ def premio_abertura(journal, pos):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal", default=os.path.join(RAIZ, "TT Journal"))
+    ap.add_argument("--journal", default=JOURNAL)
     ap.add_argument("--site", default=os.path.join(RAIZ, "My Site"))
     a = ap.parse_args()
     try:

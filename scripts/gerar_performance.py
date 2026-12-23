@@ -20,6 +20,17 @@ import argparse, calendar, datetime as dt, json, os, runpy, shutil, subprocess, 
 import urllib.error, urllib.parse, urllib.request
 
 RAIZ = os.environ.get("SITE_RAIZ") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 01 Trading (a partir de My Site\scripts)
+
+
+def pasta_journal(raiz=None):
+    """Pasta dos dados da tastytrade. Em 21/12/2026 o Rafael renomeou "TT Journal" para "Mytraderjornal";
+    vale a que existir (o nome novo primeiro), para a rotina não parar se mudar de novo para o antigo."""
+    raiz = raiz or RAIZ
+    for nome in ("Mytraderjornal", "TT Journal"):
+        p = os.path.join(raiz, nome)
+        if os.path.isdir(p):
+            return p
+    return os.path.join(raiz, "Mytraderjornal")
 CONTA = os.environ.get("TASTY_ACCOUNT", "")   # conta só por variável de ambiente (repositório público)
 API = os.environ.get("GEX_API", "https://api.tastyworks.com").rstrip("/")
 FUSO = dt.timezone(dt.timedelta(hours=-3))   # America/Fortaleza (sem horário de verão)
@@ -237,7 +248,7 @@ def gerar(journal):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", action="store_true", help="baixar transações e snapshots da tastytrade antes de gerar")
-    ap.add_argument("--journal", default=os.path.join(RAIZ, "TT Journal"))
+    ap.add_argument("--journal", default=pasta_journal())
     ap.add_argument("--site", default=os.path.join(RAIZ, "My Site"))
     a = ap.parse_args()
     log = os.path.join(a.journal, "rendimentos.log")
