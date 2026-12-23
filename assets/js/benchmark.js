@@ -58,7 +58,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
   function fmt(v) { var s = Math.abs(v).toFixed(1); if (lang() === "pt") s = s.replace(".", ","); return (v > 0 ? "+" : v < 0 ? "−" : "") + s + "%"; }
   function fmtPts(v) { var s = Math.abs(v).toFixed(1); if (lang() === "pt") s = s.replace(".", ","); return s + " " + t().pts; }
-  function fmtDay(iso) { var p = iso.split("-"); return lang() === "pt" ? (+p[2]) + " " + MONTHS.pt[+p[1] - 1] + " " + p[0] : MONTHS.en[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
+  function fmtDay(iso) { var p = iso.split("-"); return lang() === "pt" ? p[2] + "/" + p[1] + "/" + p[0] : p[1] + "/" + p[2] + "/" + p[0]; }   // SITE-023: dd/mm/aaaa
   function fmtUpdated(iso) {
     if (!iso) return "";
     var day = fmtDay(String(iso).slice(0, 10)), hm = String(iso).slice(11, 16);

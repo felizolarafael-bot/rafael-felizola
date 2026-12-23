@@ -34,10 +34,11 @@
       if (!p) { p = document.createElement("p"); p.className = "selo"; head.appendChild(p); }
       var velho = diasUteis(info.d, hoje) > 2;
       p.classList.toggle("selo-velho", velho);
-      p.textContent = t[info.tipo] + " " + br(info.d) + (velho ? " · " + t.velho : "");
+      p.textContent = t[info.tipo] + " " + br(info.d) + (info.hora ? ", " + info.hora : "") + (velho ? " · " + t.velho : "");
       if (velho) p.title = t.tip; else p.removeAttribute("title");
     });
   }
+  function hora(iso) { var t = Date.parse(iso); return isFinite(t) ? new Date(t - 3 * 3600 * 1000).toISOString().slice(11, 16) : ""; }
   function pegar(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 
   Promise.all([pegar("data/performance.json"), pegar("data/benchmark.json"), pegar("data/trades-fechados.json"),
@@ -47,7 +48,7 @@
     if (fim) datas.performance = { d: fim, tipo: "ate" };
     if (trades && trades.last_updated) datas.trades = { d: dia(trades.last_updated), tipo: "atualizado" };
     var g = [f1 && f1.generated_at, f2 && f2.generated_at].filter(Boolean).sort(function (a, b) { return Date.parse(b) - Date.parse(a); })[0];
-    if (g) datas.farol = { d: dia(g), tipo: "atualizado" };
+    if (g) datas.farol = { d: dia(g), tipo: "atualizado", hora: hora(g) };   // SITE-023: com a hora (o Farol muda de hora em hora)
     pintar();
   });
   document.addEventListener("langchange", pintar);

@@ -212,6 +212,7 @@ window.I18N = {
     "tr.refundnote": "Estorno: trade que teve estorno; entra no resultado do ano, mas fica sem %.",
     "tr.dayFilter": "Trades fechados em",
     "tr.showAll": "Mostrar todos",
+    "tr.bigLoss": "Venda de opção: o % é medido sobre o prêmio recebido na abertura. Por isso a perda pode passar de 100%. Não é a perda da conta, que aparece em Rendimentos.",
     "rescal.title": "Calendário de resultados",
     "rescal.tip": "Cada dia mostra o resultado dos trades fechados naquele dia dividido pela margem média do mês, e quantos trades foram. A soma dos dias dá o retorno sobre margem do mês. Cada rolagem conta como trade. Pernas fechadas de posições ainda abertas não entram. O calendário mostra só o que já foi fechado. A conta inteira inclui também as posições abertas pelo valor de mercado, por isso os dois podem ir para lados diferentes no mesmo mês.",
     "rescal.mret": "Realizado no mês (sobre margem)",
@@ -446,6 +447,7 @@ window.I18N = {
     "tr.refundnote": "Refund: a trade that had a refund; it counts in the year's result but has no %.",
     "tr.dayFilter": "Trades closed on",
     "tr.showAll": "Show all",
+    "tr.bigLoss": "Option sale: the % is measured on the premium received at the opening. That is why a loss can exceed 100%. It is not the account's loss, which is shown under Returns.",
     "rescal.title": "Results calendar",
     "rescal.tip": "Each day shows the result of the trades closed that day divided by the month's average margin, and how many trades there were. The days add up to the month's return on margin. Each roll counts as a trade. Closed legs of positions that are still open are not included. The calendar shows only closed trades. The whole account also includes open positions at market value, so the two can move in opposite directions in the same month.",
     "rescal.mret": "Realized this month (on margin)",
@@ -538,17 +540,18 @@ window.I18N = {
   document.addEventListener("langchange", put);
 })();
 
-// ROI no Sobre: o retorno do ano da conta inteira (data/benchmark.json), o mesmo número de Rendimentos (09/11). Sem número fixo.
+// ROI no Sobre: o retorno do ano sobre margem (data/performance.json), o mesmo número principal de Rendimentos.
+// SITE-023 (23/12/2026): antes mostrava a conta inteira; o Rafael decidiu em 21/12 que o número principal é o retorno sobre margem.
 (function () {
   var d = null;
   function put() {
     var v = document.getElementById("about-roi"), l = document.getElementById("about-roi-l"); if (!v || !d) return;
-    var en = (document.documentElement.lang || "pt").indexOf("en") === 0, x = Number(d.ytd_account_pct);
+    var en = (document.documentElement.lang || "pt").indexOf("en") === 0, x = Number(d.ytd_return_on_margin_pct);
     if (!isFinite(x)) return;
     var y = d.period && d.period.end ? String(d.period.end).slice(0, 4) : "";
     v.textContent = (x >= 0 ? "+" : "−") + Math.abs(x).toLocaleString(en ? "en-US" : "pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
-    l.textContent = en ? "Return " + y + " · whole account" : "Retorno em " + y + " · conta inteira";
+    l.textContent = en ? "Return on margin " + y : "Retorno em " + y + " · sobre margem";
   }
-  fetch("data/benchmark.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { d = j; put(); }).catch(function () {});
+  fetch("data/performance.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { d = j; put(); }).catch(function () {});
   document.addEventListener("langchange", put);
 })();

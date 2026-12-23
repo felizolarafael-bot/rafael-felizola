@@ -49,13 +49,15 @@
       return '<button type="button" class="tr-chip' + (filter === c[0] ? " is-active" : "") + '" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + esc(tr(c[1])) + "</button>";
     }).join("");
 
+    // SITE-023: perda acima de 100% (venda de opção) ganha um asterisco e uma nota visível abaixo da tabela
+    var grande = visible.some(function (t) { return typeof t.pct === "number" && t.pct <= -100; });
     var rows = visible.map(function (t) {
-      return "<tr><td class=\"tr-asset\">" + esc(t.asset) + '<span class="tr-sub">' + esc(fmtDur(days(t.opened, t.closed))) + '</span></td><td>' + fmtDate(t.opened) + '</td><td>' + fmtDate(t.closed) + '</td><td class="tr-dur">' + esc(fmtDur(days(t.opened, t.closed))) + '</td><td class="tr-pct ' + (typeof t.pct === "number" ? (t.pct >= 0 ? "is-win" : "is-loss") : "") + '">' + fmtP(t.pct) + '</td><td><span class="tr-res ' + (t.win ? "is-win" : "is-loss") + '">' + esc(tr(t.win ? "tr.win" : "tr.loss")) + "</span>" +
+      return "<tr><td class=\"tr-asset\">" + esc(t.asset) + '<span class="tr-sub">' + esc(fmtDur(days(t.opened, t.closed))) + '</span></td><td>' + fmtDate(t.opened) + '</td><td>' + fmtDate(t.closed) + '</td><td class="tr-dur">' + esc(fmtDur(days(t.opened, t.closed))) + '</td><td class="tr-pct ' + (typeof t.pct === "number" ? (t.pct >= 0 ? "is-win" : "is-loss") : "") + '">' + fmtP(t.pct) + (typeof t.pct === "number" && t.pct <= -100 ? '<sup class="tr-ast" title="' + esc(tr("tr.bigLoss")) + '">*</sup>' : "") + '</td><td><span class="tr-res ' + (t.win ? "is-win" : "is-loss") + '">' + esc(tr(t.win ? "tr.win" : "tr.loss")) + "</span>" +
         (t.refund ? '<span class="tr-tag">' + esc(tr("tr.refund")) + "</span>" : "") + "</td></tr>";
     }).join("");
 
     var table = visible.length
-      ? '<div class="tr-wrap"><table class="tr-table"><thead><tr><thead><tr><th>' + esc(tr("tr.col.asset")) + "</th><th>" + esc(tr("tr.col.opened")) + "</th><th>" + esc(tr("tr.col.closed")) + "</th><th>" + esc(tr("tr.col.dur")) + "</th><th>" + esc(tr("tr.col.pct")) + "</th><th>" + esc(tr("tr.col.result")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      ? '<div class="tr-wrap"><table class="tr-table"><thead><tr><th>' + esc(tr("tr.col.asset")) + "</th><th>" + esc(tr("tr.col.opened")) + "</th><th>" + esc(tr("tr.col.closed")) + "</th><th>" + esc(tr("tr.col.dur")) + "</th><th>" + esc(tr("tr.col.pct")) + "</th><th>" + esc(tr("tr.col.result")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" + (grande ? '<p class="tr-bignote"><span class="tr-ast">*</span> ' + esc(tr("tr.bigLoss")) + "</p>" : "")
       : '<div class="tr-wrap"><p class="tr-empty">' + esc(tr("tr.empty")) + "</p></div>";
 
     var more = "";
