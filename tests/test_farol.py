@@ -45,3 +45,12 @@ def test_farol_json_do_site_e_valido():
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "farol.json"), encoding="utf-8") as fh:
         d = json.load(fh)
     assert gf.conferir(d) == []
+
+
+def test_juntar_fica_com_o_mais_recente():
+    a = {"quotes": {"es": {"last": 1}}, "quotes_at": {"es": "2026-12-23T10:00:00+00:00"},
+         "series": {"ICSA": {"t": [1], "c": [1]}}, "series_at": {"ICSA": "2026-12-01T00:00:00+00:00"}}
+    b = {"quotes": {"es": {"last": 2}}, "quotes_at": {"es": "2026-12-22T10:00:00+00:00"},
+         "series": {"ICSA": {"t": [2], "c": [2]}}, "series_at": {"ICSA": "2026-12-23T07:30:00-03:00"}}
+    j = gf.juntar(a, b)
+    assert j["quotes"]["es"]["last"] == 1 and j["series"]["ICSA"]["c"] == [2]
