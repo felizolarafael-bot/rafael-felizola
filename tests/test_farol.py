@@ -54,3 +54,83 @@ def test_juntar_fica_com_o_mais_recente():
          "series": {"ICSA": {"t": [2], "c": [2]}}, "series_at": {"ICSA": "2026-12-23T07:30:00-03:00"}}
     j = gf.juntar(a, b)
     assert j["quotes"]["es"]["last"] == 1 and j["series"]["ICSA"]["c"] == [2]
+
+
+# --- fontes oficiais (SITE-021). Formatos das respostas públicas do BLS, Fed de NY e Tesouro; números fictícios.
+import datetime as dt
+
+
+def test_bls_mensal_pula_media_anual_e_mes_vazio():
+    dados = [{"year": str(2026 - (i // 12)), "period": "M%02d" % (12 - i % 12), "value": str(300 + i)} for i in range(24)]
+    dados.insert(0, {"year": "2026", "period": "M13", "value": "999"})
+    dados.append({"year": "2024", "period": "M12", "value": "-"})
+    s = gf.bls(json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"data": dados}]}}).encode())
+    assert len(s["c"]) == 24 and 999 not in s["c"]
+    assert s["t"] == sorted(s["t"])
+    assert dt.datetime.fromtimestamp(s["t"][-1], dt.timezone.utc).strftime("%Y-%m-%d") == "2026-12-01"
+
+
+def test_bls_erro():
+    try:
+        gf.bls(json.dumps({"status": "REQUEST_NOT_PROCESSED"}).encode()); assert False
+    except ValueError:
+        pass
+
+
+def test_nyfed_taxa():
+    j = {"refRates": [{"effectiveDate": "2026-12-%02d" % d, "percentRate": 3.6 + d / 100} for d in (22, 21, 18, 17)]}
+    s = gf.nyfed_taxa(json.dumps(j).encode(), 3)
+    assert s["c"] == [3.78, 3.81, 3.82]
+
+
+def test_nyfed_repo_soma_overnight_por_dia():
+    ops = [{"operationDate": "2026-12-22", "operationType": "Repo", "term": "Overnight", "totalAmtAccepted": 2e9},
+           {"operationDate": "2026-12-22", "operationType": "Repo", "term": "Overnight", "totalAmtAccepted": 3e9},
+           {"operationDate": "2026-12-22", "operationType": "Repo", "term": "Term", "totalAmtAccepted": 9e9},
+           {"operationDate": "2026-12-21", "operationType": "Repo", "term": "Overnight", "totalAmtAccepted": 0}]
+    s = gf.nyfed_repo(json.dumps({"repo": {"operations": ops}}).encode())
+    assert s["c"] == [0, 5e9]
+
+
+def test_tga_quartas_em_dolares():
+    linhas = []
+    d = dt.date(2026, 10, 1)
+    while d <= dt.date(2026, 12, 22):
+        if d.weekday() < 5:
+            linhas.append({"record_date": d.isoformat(), "account_type": "Treasury General Account (TGA) Closing Balance",
+                           "open_today_bal": str(800000 + d.toordinal() % 100), "close_today_bal": "null"})
+            linhas.append({"record_date": d.isoformat(), "account_type": "Treasury General Account (TGA) Opening Balance",
+                           "open_today_bal": "1", "close_today_bal": "null"})
+        d += dt.timedelta(days=1)
+    s = gf.tga(json.dumps({"data": linhas}).encode())
+    dias = [dt.datetime.fromtimestamp(t, dt.timezone.utc).date() for t in s["t"]]
+    assert all(x.weekday() == 2 for x in dias[:-1])           # quartas (a última semana pode estar no meio)
+    assert dias[-1] == dt.date(2026, 12, 22)
+    assert min(s["c"]) > 7e11                                  # milhões -> dólares; linha de abertura ignorada
+
+
+def test_implicita_10a_do_csv_do_tesouro():
+    nom = gf.tesouro_10a(b'Date,"1 Mo","10 Yr","30 Yr"\n12/22/2026,3.6,4.20,4.8\n12/19/2026,3.6,4.10,4.7\n')
+    real = gf.tesouro_10a(b'\xef\xbb\xbfDate,"5 YR","10 YR"\n12/22/2026,1.5,1.90\n12/18/2026,1.4,1.80\n')
+    try:
+        gf.implicita_10a(nom, real)
+        assert False, "um dia só em comum: série curta"
+    except ValueError:
+        pass
+    nom.update({dt.date(2026, 12, d): 4.0 for d in (15, 16)}); real.update({dt.date(2026, 12, d): 1.7 for d in (15, 16)})
+    s = gf.implicita_10a(nom, real)
+    assert s["c"] == [2.3, 2.3, 2.3]
+
+
+def test_gerar_usa_oficial_e_marca_fonte(monkeypatch):
+    monkeypatch.setattr(gf, "baixar", lambda url: (_ for _ in ()).throw(OSError("sem rede")))
+    monkeypatch.setattr(gf, "oficiais", lambda agora: ({"SOFR": {"t": [1, 2, 3], "c": [3.6, 3.6, 3.7]}}, []))
+    d, falhas = gf.gerar({"series": {"SOFR": {"t": [1], "c": [1]}}}, fred=False)
+    assert d["series"]["SOFR"]["c"][-1] == 3.7 and d["series_src"]["SOFR"] == "Fed de NY"
+    assert "Fed de NY" in d["sources"]["series"]
+
+
+def test_juntar_leva_a_fonte():
+    a = {"series": {"SOFR": {"t": [1], "c": [1]}}, "series_at": {"SOFR": "2026-12-22T10:00:00+00:00"}, "series_src": {"SOFR": "FRED"}}
+    b = {"series": {"SOFR": {"t": [2], "c": [2]}}, "series_at": {"SOFR": "2026-12-23T10:00:00+00:00"}, "series_src": {"SOFR": "Fed de NY"}}
+    assert gf.juntar(a, b)["series_src"]["SOFR"] == "Fed de NY"
