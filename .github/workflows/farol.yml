@@ -1,6 +1,7 @@
 # Farol na nuvem (pedido do Rafael 23/12/2026): gera o farol.json com Yahoo Finance e FRED e grava no ramo
 # farol-dados, sem depender do PC dele. O site lê esse ramo (assets/js/farol.js) e usa o dado mais recente.
 # O ramo main não é tocado: ele é protegido e só muda por pull request.
+# O FRED não responde a partir da nuvem: os marcadores macro vêm do data/farol.json que o PC publica (--juntar).
 name: Farol
 
 on:
@@ -41,7 +42,7 @@ jobs:
             cp ../data/farol.json farol.json
           fi
           cd ..
-          python scripts/gerar_farol.py --saida fd/farol.json
+          python scripts/gerar_farol.py --saida fd/farol.json --sem-fred --juntar data/farol.json
           mkdir -p chk && cp fd/farol.json chk/farol.json && python scripts/validate_data.py chk
           cd fd
           git add farol.json
