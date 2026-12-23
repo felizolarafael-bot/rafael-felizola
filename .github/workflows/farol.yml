@@ -1,0 +1,50 @@
+# Farol na nuvem (pedido do Rafael 23/12/2026): gera o farol.json com Yahoo Finance e FRED e grava no ramo
+# farol-dados, sem depender do PC dele. O site lê esse ramo (assets/js/farol.js) e usa o dado mais recente.
+# O ramo main não é tocado: ele é protegido e só muda por pull request.
+name: Farol
+
+on:
+  schedule:
+    - cron: "15 10-21 * * 1-5"   # dias úteis, 07:15 a 18:15 de Fortaleza, de hora em hora
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: farol
+  cancel-in-progress: false
+
+jobs:
+  farol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar e gravar no ramo farol-dados
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p fd && cd fd
+          git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin farol-dados; then
+            git checkout -q -b farol-dados FETCH_HEAD
+          else
+            git checkout -q --orphan farol-dados
+            cp ../data/farol.json farol.json
+          fi
+          cd ..
+          python scripts/gerar_farol.py --saida fd/farol.json
+          mkdir -p chk && cp fd/farol.json chk/farol.json && python scripts/validate_data.py chk
+          cd fd
+          git add farol.json
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          git -c user.name="farol-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Farol: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin farol-dados
