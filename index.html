@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=82322af141">
+  <link rel="stylesheet" href="assets/css/style.css?v=bb7a460534">
   <link rel="icon" href="assets/img/favicon.ico?v=e6ac0f9904" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=fe10eb4a48">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=87b5f9a053">
@@ -49,7 +49,7 @@
           <li><a href="#performance" data-i18n="nav.perf">Rendimentos</a></li>
           <li><a href="#trades" data-i18n="nav.trades">Operações</a></li>
           <li><a href="#mercurio" data-i18n="nav.gex">Mercúrio</a></li>
-          <li><a href="#calendar" data-i18n="nav.calendar">Calendário</a></li>
+          <li><a href="#farol" data-i18n="nav.farol">Farol</a></li>
           <li><a href="#insights" data-i18n="nav.insights">Artigos</a></li>
           <li><a href="#contact" data-i18n="nav.contact">Contato</a></li>
         </ul>
@@ -71,7 +71,7 @@
         <li><a href="#performance" data-i18n="nav.perf">Rendimentos</a></li>
         <li><a href="#trades" data-i18n="nav.trades">Operações</a></li>
         <li><a href="#mercurio" data-i18n="nav.gex">Mercúrio</a></li>
-        <li><a href="#calendar" data-i18n="nav.calendar">Calendário</a></li>
+        <li><a href="#farol" data-i18n="nav.farol">Farol</a></li>
         <li><a href="#insights" data-i18n="nav.insights">Artigos</a></li>
         <li><a href="#contact" data-i18n="nav.contact">Contato</a></li>
       </ul>
@@ -246,21 +246,39 @@
       </div>
     </section>
 
-    <!-- 6b. CALENDARIO ECONOMICO DOS EUA (datas das agendas oficiais em data/agenda-eua.json; horarios de Fortaleza) -->
-    <section id="calendar" class="section cal-section">
+    <!-- 6b. FAROL (23/12/2026, no lugar do Calendario economico): risk-on ou risk-off, marcadores e agenda.
+         Dados em data/farol.json (scripts/gerar_farol.py, Yahoo Finance e FRED) e data/agenda-eua.json. -->
+    <section id="farol" class="section farol-section">
       <div class="container">
         <header class="section-header">
-          <p class="eyebrow" data-i18n="cal.eyebrow">Calendário econômico</p>
-          <h2 data-i18n="cal.title">Agenda dos EUA</h2>
-          <p class="section-lead" data-i18n="cal.lead">Juros, emprego, inflação e PIB, e os dias em que a bolsa fecha ou abre por menos tempo.</p>
+          <p class="eyebrow" data-i18n="farol.eyebrow">Farol</p>
+          <h2 data-i18n="farol.title">Risk-on ou risk-off hoje</h2>
+          <p class="section-lead" data-i18n="farol.lead">O ambiente do Mercado Financeiro em três camadas: o cenário macro dos EUA, a liquidez e os mercados do dia, com os motivos de cada lado e a agenda dos próximos dias.</p>
         </header>
-        <div id="cal-next" class="cal-next" aria-live="polite" hidden></div>
-        <p class="cal-src"><span data-i18n="cal.src">Horários de Fortaleza. Fontes oficiais:</span>
-          <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Fed</a> ·
-          <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener">BLS</a> ·
-          <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener">BEA</a> ·
-          <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a>.
-          <span data-i18n="cal.note">Não é recomendação de investimento.</span></p>
+        <div id="farol-root" class="farol" lang="pt-BR">
+          <p class="fa-d" id="fa-status" aria-live="polite">Carregando o Farol…</p>
+          <div class="fa-grid">
+            <div class="fa-col">
+              <div id="fa-box" class="fa-box"><b id="fa-call">Sem leitura</b><div id="fa-thesis"></div></div>
+              <table class="fa-layers"><tbody id="fa-layers"></tbody></table>
+              <h3>Motivos do dia</h3><div id="fa-reasons" class="fa-reasons"></div>
+              <h3>Checklist da semana</h3><ol id="fa-check" class="fa-check"></ol>
+              <h3>Brasil</h3><p id="fa-br">–</p>
+              <h3>O que observar</h3><div id="fa-events" class="fa-events"></div>
+            </div>
+            <div class="fa-col">
+              <h3>Marcadores de inflação e crescimento</h3>
+              <p class="fa-d">Dados dos EUA. Em cada eixo vale a maioria de três marcadores; os dois eixos juntos apontam o quadrante.</p>
+              <h4>Inflação</h4><div id="fa-inf"></div>
+              <h4>Crescimento</h4><div id="fa-gro"></div>
+              <h4>Quadrante</h4><div id="fa-quad" class="fa-quad"></div><p class="fa-d" id="fa-caps"></p>
+              <h3>Marcadores de liquidez</h3>
+              <p class="fa-d">Só DXY e MOVE votam, e precisam concordar. Os demais mostram como está o encanamento do dinheiro.</p>
+              <div id="fa-liq"></div>
+            </div>
+          </div>
+          <p class="fa-d fa-foot">Dados macro saem uma vez por semana ou por mês, então mudam pouco de um dia para o outro. Classifica o ambiente, não prevê o fechamento. <span data-i18n="cal.note">Não é recomendação de investimento.</span></p>
+        </div>
       </div>
     </section>
 
@@ -319,13 +337,13 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=2c56c6a2b7"></script>
+  <script src="assets/js/main.js?v=9a01a5c8c7"></script>
   <script src="assets/js/performance.js?v=09c9690422"></script>
   <script src="assets/js/benchmark.js?v=78e9b31ff2"></script>
   <script src="assets/js/trades.js?v=442b6f5ce0"></script>
   <script src="assets/js/rescal.js?v=81cf509753"></script>
   <script src="assets/js/insights.js?v=86a1d15ead"></script>
-  <script src="assets/js/calendario.js?v=82afa8d79d"></script>
+  <script src="assets/js/farol.js?v=0924012999"></script>
   <script data-goatcounter="https://felizola.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
