@@ -671,3 +671,8 @@ a:hover { color: var(--focus); }
 /* Selo de data (SITE-022) */
 .selo { margin: .6rem 0 0; font-size: .85rem; color: var(--text-muted); }
 .selo-velho { display: inline-block; padding: .15rem .55rem; border-radius: 999px; color: var(--neg); border: 1px solid var(--neg); font-weight: 600; }
+
+/* SITE-023: nota das perdas acima de 100% */
+.tr-ast { color: var(--gold); font-weight: 700; margin-left: .1em; cursor: help; }
+.tr-bignote { margin: .6rem 0 0; font-size: .85rem; color: var(--text-muted); }
+.tr-table .tr-pct { position: relative; } .tr-table .tr-pct .tr-ast { position: absolute; }
