@@ -89,20 +89,28 @@
     var bigM = marginEff !== null;
     var big = bigM ? marginEff : accYtd;
 
-    // Mês a mês
+    // Mês a mês. SITE-024 (23/12/2026): as barras usam o retorno sobre margem de cada mês (data/performance.json,
+    // a mesma base do número principal e do Calendário de resultados). Sem esse dado, volta à conta inteira.
     var bars = "", foot = [];
-    if (hasBench) {
-      var months = monthlyFrom(bench.series);
+    var accByM = {};
+    if (hasBench) monthlyFrom(bench.series).forEach(function (m) { accByM[m.month] = m.acc; });
+    var margM = Array.isArray(d.monthly) && d.monthly.length && d.monthly.every(function (m) { return num(m.return_on_margin_pct) !== null; });
+    if (margM || hasBench) {
+      var months = margM
+        ? d.monthly.map(function (m) { return { month: m.month, acc: num(m.return_on_margin_pct), n: m.closed_trades, conta: accByM[m.month] }; })
+        : monthlyFrom(bench.series);
       var max = months.reduce(function (a, m) { return Math.max(a, Math.abs(m.acc)); }, 0) || 1;
       var lastM = months.length ? months[months.length - 1].month : "";
       var now = new Date(), curM = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
       var partialM = lastM === curM ? lastM : "";
       bars = months.map(function (m) {
-        var v = m.acc, mi = +m.month.split("-")[1] - 1, cls = v >= 0 ? "pos" : "neg";
+        var v = m.acc, mi = +m.month.split("-")[1] - 1, vazio = margM && !m.n, cls = vazio ? "nil" : v >= 0 ? "pos" : "neg";   // mês sem trade: traço, sem cor
         var h = Math.max(2, Math.round(Math.abs(v) / max * 100));
-        var tip = MONTHS[lang()][mi] + " " + m.month.slice(0, 4) + ": " + tr("perf.acc") + " " + fmtPct(v) + " · S&P 500 " + fmtPct(m.spy);
+        var tip = margM
+          ? MONTHS[lang()][mi] + " " + m.month.slice(0, 4) + ": " + tr("perf.onMarginShort") + " " + fmtPct(v) + " · " + (m.n ? m.n + " " + tr(m.n === 1 ? "rescal.trade" : "rescal.trades") : tr("perf.noTrades")) + (num(m.conta) !== null ? " · " + tr("perf.accStat") + " " + fmtPct(m.conta) : "")
+          : MONTHS[lang()][mi] + " " + m.month.slice(0, 4) + ": " + tr("perf.acc") + " " + fmtPct(v) + " · S&P 500 " + fmtPct(m.spy);
         return '<div class="perf-bar-col" title="' + esc(tip) + '">' +
-          '<span class="perf-bar-val ' + cls + '">' + fmtPct(v) + "</span>" +
+          '<span class="perf-bar-val ' + cls + '">' + (vazio ? "—" : fmtPct(v)) + "</span>" +
           '<div class="perf-bar-track"><div class="perf-bar ' + cls + '" style="height:' + h + '%"></div></div>' +
           '<span class="perf-bar-label">' + MONTHS[lang()][mi] + (m.month === partialM ? "*" : "") + "</span></div>";
       }).join("");
@@ -134,7 +142,7 @@
       if (bm.account) rows += "<p><strong>" + esc(tr("perf.m.account")) + ":</strong> " + esc(bt("account")) + "</p>";
       if (bm.flows) rows += "<p><strong>" + esc(tr("perf.m.flows")) + ":</strong> " + esc(bt("flows")) + "</p>";
       if (bm.adjustments) rows += "<p><strong>" + esc(tr("perf.m.adj")) + ":</strong> " + esc(bt("adjustments")) + "</p>";
-      rows += "<p><strong>" + esc(tr("perf.m.monthly")) + ":</strong> " + esc(tr("perf.m.monthlyText")) + "</p>";
+      rows += "<p><strong>" + esc(tr("perf.m.monthly")) + ":</strong> " + esc(tr(margM ? "perf.m.monthlyMarginText" : "perf.m.monthlyText")) + "</p>";
       if (bm.spy) rows += "<p><strong>S&amp;P 500 (SPY):</strong> " + esc(bt("spy")) + "</p>";
     }
     if (marginEff !== null) rows += "<p><strong>" + esc(tr("perf.m.margin")) + ":</strong> " + esc(tr("perf.m.marginText")) + "</p>";
@@ -154,7 +162,7 @@
           "</div>" +
         "</div>" +
         '<div id="bench-root" class="bench"></div>' +
-        (bars ? '<div class="card perf-months"><p class="perf-kicker">' + esc(tr("perf.monthly")) + "</p>" +
+        (bars ? '<div class="card perf-months"><p class="perf-kicker">' + esc(tr(margM ? "perf.monthlyMargin" : "perf.monthly")) + "</p>" +
           '<div class="perf-bars">' + bars + "</div>" +
           (foot.length ? '<p class="perf-foot">' + esc(foot.join("   ·   ")) + "</p>" : "") +
         "</div>" : "") +
