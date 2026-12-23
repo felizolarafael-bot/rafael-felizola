@@ -676,3 +676,8 @@ a:hover { color: var(--focus); }
 .tr-ast { color: var(--gold); font-weight: 700; margin-left: .1em; cursor: help; }
 .tr-bignote { margin: .6rem 0 0; font-size: .85rem; color: var(--text-muted); }
 .tr-table .tr-pct { position: relative; } .tr-table .tr-pct .tr-ast { position: absolute; }
+
+/* SITE-024: mês sem trade no Mês a mês sobre margem */
+.card .perf-bar-val.nil { color: var(--text-dim); }
+.perf-bar.nil { background: var(--border-subtle); }
+.perf-months .perf-foot { margin-top: .4rem; font-size: .72rem; color: var(--text-dim); }
