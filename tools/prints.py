@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "prints")
-SECOES = ["hero", "performance", "trades", "calendar"]
+SECOES = ["hero", "performance", "trades", "farol"]
 
 os.makedirs(SAIDA, exist_ok=True)
 class _H(http.server.SimpleHTTPRequestHandler):
