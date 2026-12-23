@@ -681,3 +681,6 @@ a:hover { color: var(--focus); }
 .card .perf-bar-val.nil { color: var(--text-dim); }
 .perf-bar.nil { background: var(--border-subtle); }
 .perf-months .perf-foot { margin-top: .4rem; font-size: .72rem; color: var(--text-dim); }
+
+/* SITE-025: versão do site no rodapé */
+.footer-version { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .04em; color: var(--text-dim); opacity: .8; }
