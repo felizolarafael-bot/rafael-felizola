@@ -206,12 +206,28 @@
   // Duas fontes (23/12/2026): o ramo farol-dados, que o GitHub Actions atualiza sozinho (.github/workflows/farol.yml),
   // e o data/farol.json do site, que o PC do Rafael publica. Vale a mais recente; se uma faltar, usa a outra.
   var RAMO = "https://raw.githubusercontent.com/felizolarafael-bot/rafael-felizola/farol-dados/farol.json";
-  var pend = 2, falhou = 0;
+  var pend = 2, falhou = 0, vistos = [];
+  // SITE-026: se o arquivo mais novo vier sem algum marcador, ele é completado com o do outro arquivo.
+  function junta(l) {
+    var j = Object.assign({}, l[0]);
+    j.series = Object.assign({}, l[0].series); j.series_src = Object.assign({}, l[0].series_src);
+    l.slice(1).forEach(function (o) {
+      Object.keys(o.series || {}).forEach(function (k) {
+        if (j.series[k]) return;
+        j.series[k] = o.series[k];
+        if (o.series_src && o.series_src[k]) j.series_src[k] = o.series_src[k];
+      });
+    });
+    return j;
+  }
   function pega(url) {
     fetch(url, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
-        if (j && j.quotes && (!data || Date.parse(j.generated_at) > Date.parse(data.generated_at))) { data = j; draw(); }
+        if (!j || !j.quotes) return;
+        vistos.push(j);
+        vistos.sort(function (a, b) { return Date.parse(b.generated_at) - Date.parse(a.generated_at); });
+        data = junta(vistos); draw();
       })
       .catch(function () { falhou++; })
       .then(function () { if (--pend === 0 && !data) $("status").textContent = "Dados do Farol indisponíveis no momento."; });
