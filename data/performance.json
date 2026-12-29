@@ -3,10 +3,10 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-12-24",
-  "margin_data_through": "2026-12-24"
+  "end": "2026-12-28",
+  "margin_data_through": "2026-12-28"
  },
- "ytd_return_on_margin_pct": 136.55,
+ "ytd_return_on_margin_pct": 136.09,
  "ytd_closed_trades": 205,
  "ytd_win_rate_pct": 60.0,
  "ytd_kelly_pct": 29.16,
@@ -79,7 +79,7 @@
   },
   {
    "month": "2026-12",
-   "return_on_margin_pct": 17.17,
+   "return_on_margin_pct": 17.06,
    "closed_trades": 21
   }
  ],
@@ -486,7 +486,7 @@
   },
   {
    "date": "2026-12-01",
-   "return_on_margin_pct": -0.81,
+   "return_on_margin_pct": -0.8,
    "closed_trades": 2
   },
   {
@@ -496,22 +496,22 @@
   },
   {
    "date": "2026-12-07",
-   "return_on_margin_pct": 2.48,
+   "return_on_margin_pct": 2.46,
    "closed_trades": 1
   },
   {
    "date": "2026-12-08",
-   "return_on_margin_pct": 0.26,
+   "return_on_margin_pct": 0.25,
    "closed_trades": 1
   },
   {
    "date": "2026-12-09",
-   "return_on_margin_pct": -0.19,
+   "return_on_margin_pct": -0.18,
    "closed_trades": 1
   },
   {
    "date": "2026-12-10",
-   "return_on_margin_pct": 1.6,
+   "return_on_margin_pct": 1.59,
    "closed_trades": 1
   },
   {
@@ -531,12 +531,12 @@
   },
   {
    "date": "2026-12-16",
-   "return_on_margin_pct": 17.0,
+   "return_on_margin_pct": 16.88,
    "closed_trades": 6
   },
   {
    "date": "2026-12-17",
-   "return_on_margin_pct": -3.44,
+   "return_on_margin_pct": -3.41,
    "closed_trades": 3
   }
  ],
@@ -547,6 +547,6 @@
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-12-28T22:30:03-03:00",
+ "last_updated": "2026-12-28T23:30:04-03:00",
  "timezone": "America/Fortaleza"
 }
