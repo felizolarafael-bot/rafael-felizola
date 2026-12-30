@@ -1748,7 +1748,7 @@
    "account_pct": 60.03,
    "spy_pct": 9.54,
    "ibov_pct": 0.51,
-   "cdi_pct": 10.36
+   "cdi_pct": 10.42
   }
  ],
  "method": {
@@ -1765,5 +1765,5 @@
   "2026-08-31"
  ],
  "external_flow_days": 13,
- "last_updated": "2026-12-29T07:30:07-03:00"
+ "last_updated": "2026-12-29T22:32:36-03:00"
 }
