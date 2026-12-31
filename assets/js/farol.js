@@ -180,15 +180,18 @@
     var list = ((agenda && agenda.events) || []).map(function (e) { return { e: e, at: Date.parse(e.t) }; })
       .filter(function (x) { return isFinite(x.at) && x.at > now && (KIND[x.e.k] || x.e.k === "closed" || x.e.k === "early"); })
       .sort(function (a, b) { return a.at - b.at; }).slice(0, 8);
-    var out = [], lastD = "";
-    list.forEach(function (x) {
+    // SITE-030: as 3 próximas datas ficam abertas; as demais vão para "Ver mais datas da agenda"
+    var curta = [], mais = [], out = curta, lastD = "";
+    list.forEach(function (x, i) {
+      if (i === 3) { out = mais; lastD = ""; }
       var dd = day(x.at); if (dd !== lastD) { out.push(el("h4", dd.charAt(0).toUpperCase() + dd.slice(1))); lastD = dd; }
       var p = el("p"), e = x.e;
       if (KIND[e.k]) { var s = scenario(e, mac); p.appendChild(el("b", hour(x.at) + " EUA, " + s.name + ". ")); p.appendChild(document.createTextNode(s.text)); }
       else p.appendChild(el("b", e.k === "closed" ? "Bolsa de Nova York fechada" + (HOL[e.h] ? " (" + HOL[e.h] + ")" : "") + "." : "Pregão reduzido em Nova York" + (HOL[e.h] ? " (" + HOL[e.h] + ")" : "") + ": ações até " + hour(x.at) + "."));
       out.push(p);
     });
-    fill("events", out.length ? out : [el("p", "Sem datas guardadas para os próximos dias.", "fa-d")]);
+    fill("events", curta.length ? curta : [el("p", "Sem datas guardadas para os próximos dias.", "fa-d")]);
+    if ($("events-mais")) { fill("events-mais", mais); $("events-mais-box").hidden = !mais.length; }
   }
 
   var data = null, agenda = null;
