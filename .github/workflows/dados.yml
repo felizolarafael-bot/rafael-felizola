@@ -1,0 +1,79 @@
+# Dados do site na nuvem (SITE-033, 31/12/2026; caminho A do design de jan/2027, aprovado pelo Rafael).
+# Busca na API da tastytrade (app OAuth só de leitura) as transações e a margem de fim de dia, roda os mesmos
+# geradores do PC e grava SÓ os JSON do site (em %) no ramo site-dados. A regra oficial do journal
+# (journal-rebuild.py) é privada: fica no segredo JOURNAL_REBUILD_PY e só existe na pasta temporária (decisão do
+# Rafael, 31/12/2026). Os dados brutos (tx_raw, margem) ficam
+# na pasta temporária do servidor e somem no fim da execução: nunca vão para o repositório nem para o registro.
+# Fase 1 (agora): roda em paralelo com o PC e compara com o que o PC publicou no main. O site continua lendo o main.
+# Fase 2 (depois de alguns dias iguais e com o ok do Rafael): o site passa a ler o mais recente dos dois, como o Farol.
+name: Dados do site
+
+on:
+  schedule:
+    - cron: "47 10 * * 1-5"   # dias úteis, 07:47 de Fortaleza (o PC publica às 07:30)
+    - cron: "41 2 * * 2-6"    # dias úteis, 23:41 de Fortaleza (o PC publica às 23:30)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados-site
+  cancel-in-progress: false
+
+jobs:
+  dados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar na nuvem, comparar com o PC e gravar no ramo site-dados
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TASTY_CLIENT_SECRET: ${{ secrets.TASTY_CLIENT_SECRET }}
+          TASTY_REFRESH_TOKEN: ${{ secrets.TASTY_REFRESH_TOKEN }}
+          TASTY_ACCOUNT: ${{ secrets.TASTY_ACCOUNT }}
+          JOURNAL_REBUILD_PY: ${{ secrets.JOURNAL_REBUILD_PY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TASTY_REFRESH_TOKEN" ] || [ -z "$TASTY_CLIENT_SECRET" ] || [ -z "$TASTY_ACCOUNT" ] || [ -z "$JOURNAL_REBUILD_PY" ]; then
+            echo "Segredos da tastytrade ou do journal ainda não cadastrados no GitHub; nada a fazer."
+            exit 0
+          fi
+          echo "::add-mask::$TASTY_ACCOUNT"
+          J="$RUNNER_TEMP/journal"; S="$RUNNER_TEMP/site"; L="$RUNNER_TEMP/log"
+          mkdir -p "$J" "$S/data" "$L"
+
+          # ramo site-dados: saída da nuvem e históricos públicos de mercado (Ibovespa, CDI) usados como reserva
+          mkdir -p sd && cd sd
+          git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin site-dados; then git checkout -q -b site-dados FETCH_HEAD; else git checkout -q --orphan site-dados; fi
+          cd ..
+          for f in ibov_hist.json cdi_hist.json; do if [ -f "sd/cache/$f" ]; then cp "sd/cache/$f" "$J/"; fi; done
+          printf '%s\n' "$JOURNAL_REBUILD_PY" > "$J/journal-rebuild.py"   # regra do journal, só na pasta temporária
+          export JOURNAL_REBUILD="$J/journal-rebuild.py" PYTHONIOENCODING=utf-8
+
+          # mesmos geradores do PC; no registro só a última linha de cada um (resumo em %, ou o erro)
+          roda() { if python "$@" > "$L/saida.txt" 2>&1; then tail -n 1 "$L/saida.txt"; else tail -n 1 "$L/saida.txt"; return 1; fi; }
+          roda scripts/gerar_performance.py --api --journal "$J" --site "$S"
+          roda scripts/gerar_trades.py --journal "$J" --site "$S"
+          roda scripts/gerar_benchmark.py --api --journal "$J" --site "$S"
+
+          echo "Comparação com os dados que o PC publicou no main:"
+          python scripts/comparar_dados.py data "$S/data"
+
+          mkdir -p sd/data sd/cache
+          cp "$S/data/performance.json" "$S/data/trades-fechados.json" "$S/data/benchmark.json" sd/data/
+          for f in ibov_hist.json cdi_hist.json; do if [ -f "$J/$f" ]; then cp "$J/$f" sd/cache/; fi; done
+          mkdir -p chk && cp sd/data/*.json chk/ && python scripts/validate_data.py chk
+          cd sd
+          git add data cache
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          git -c user.name="dados-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Dados do site (nuvem): $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin site-dados
