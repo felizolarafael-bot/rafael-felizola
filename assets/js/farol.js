@@ -2,26 +2,34 @@
 // os marcadores de inflação, crescimento e liquidez dos EUA, o quadrante macro, o checklist e a agenda.
 // Mesma conta da página "Farol" do Rafael no Claude. Os dados vêm de data/farol.json (gerado no PC dele por
 // scripts/gerar_farol.py com Yahoo Finance e FRED) ou do ramo farol-dados (GitHub Actions), e a agenda de
-// data/agenda-eua.json. Texto só em português.
+// data/agenda-eua.json. SITE-031 (31/12/2026): português e inglês; troca junto com o botão PT/EN do site.
 (function () {
   "use strict";
   var root = document.getElementById("farol-root");
   if (!root) return;
   var SRC = {};   // fonte de cada marcador (series_src do farol.json): BLS, Tesouro dos EUA, Fed de NY ou FRED
-  function fonte(id) { return SRC[id] ? " Fonte: " + SRC[id] + "." : ""; }
+  var EN = (document.documentElement.lang || "pt").indexOf("en") === 0;   // SITE-031: idioma da página; revisto a cada desenho
+  function T(pt, en) { return EN ? en : pt; }
+  // nomes de fontes vêm em português do farol.json; no inglês, traduz
+  function fontes(t) { return EN ? String(t).replace(/Tesouro dos EUA/g, "US Treasury").replace(/Fed de NY/g, "New York Fed").replace(/ \(oficiais\)/g, " (official)").replace(/, com atraso/g, ", delayed").replace(/ e /g, " and ") : t; }
+  function fonte(id) { return SRC[id] ? T(" Fonte: ", " Source: ") + fontes(SRC[id]) + "." : ""; }
 
-  var BLOCKS = [
-    ["Bolsa dos EUA", [["es", "S&P futuro", .25, 1], ["nq", "Nasdaq futuro", .4, 1], ["vix", "VIX", 3, -1]]],
-    ["Outras bolsas", [["sx5e", "Europa", .4, 1], ["n225", "Japão", .5, 1], ["hsi", "Hong Kong", .6, 1]]],
-    ["Commodities", [["brent", "Brent", .8, 1], ["cobre", "Cobre", .6, 1]]],
-    ["Proteção", [["ouro", "Ouro", .5, -1], ["dxy", "DXY", .25, -1], ["jpy", "Dólar/iene", .4, 1], ["chf", "Dólar/franco", .4, 1]]],
-    ["Cripto", [["btc", "Bitcoin", 1, 1]]]];
-  var QUADS = [["Q1", "Goldilocks", true, false, "Cresce mais, inflação cede. O guia pede risco máximo.", "S&P 60%, ouro 30%, bitcoin 10%"],
-    ["Q2", "Reflação", true, true, "Cresce mais, inflação sobe. Cíclicas, energia e commodities.", "S&P 60%, ouro 30%, bitcoin 10%"],
-    ["Q3", "Estagflação", false, true, "Cresce menos, inflação sobe. Ouro e títulos curtos.", "S&P 30%, ouro 30%, bitcoin 5%, caixa 35%"],
-    ["Q4", "Deflação", false, false, "Cresce menos, inflação cede. Títulos curtos e caixa em dólar.", "S&P 30%, ouro 30%, bitcoin 5%, caixa 35%"]];
+  var BLOCKS, QUADS;
+  function textos() {   // refeitos a cada desenho, no idioma da página
+    BLOCKS = [
+      [T("Bolsa dos EUA", "US stocks"), [["es", T("S&P futuro", "S&P futures"), .25, 1], ["nq", T("Nasdaq futuro", "Nasdaq futures"), .4, 1], ["vix", "VIX", 3, -1]]],
+      [T("Outras bolsas", "Other stock markets"), [["sx5e", T("Europa", "Europe"), .4, 1], ["n225", T("Japão", "Japan"), .5, 1], ["hsi", "Hong Kong", .6, 1]]],
+      ["Commodities", [["brent", "Brent", .8, 1], ["cobre", T("Cobre", "Copper"), .6, 1]]],
+      [T("Proteção", "Safe havens"), [["ouro", T("Ouro", "Gold"), .5, -1], ["dxy", "DXY", .25, -1], ["jpy", T("Dólar/iene", "Dollar/yen"), .4, 1], ["chf", T("Dólar/franco", "Dollar/franc"), .4, 1]]],
+      [T("Cripto", "Crypto"), [["btc", "Bitcoin", 1, 1]]]];
+    var alto = T("S&P 60%, ouro 30%, bitcoin 10%", "S&P 60%, gold 30%, bitcoin 10%"), baixo = T("S&P 30%, ouro 30%, bitcoin 5%, caixa 35%", "S&P 30%, gold 30%, bitcoin 5%, cash 35%");
+    QUADS = [["Q1", "Goldilocks", true, false, T("Cresce mais, inflação cede. O guia pede risco máximo.", "Growth up, inflation easing. The guide calls for maximum risk."), alto],
+      ["Q2", T("Reflação", "Reflation"), true, true, T("Cresce mais, inflação sobe. Cíclicas, energia e commodities.", "Growth up, inflation rising. Cyclicals, energy and commodities."), alto],
+      ["Q3", T("Estagflação", "Stagflation"), false, true, T("Cresce menos, inflação sobe. Ouro e títulos curtos.", "Growth down, inflation rising. Gold and short-term bonds."), baixo],
+      ["Q4", T("Deflação", "Deflation"), false, false, T("Cresce menos, inflação cede. Títulos curtos e caixa em dólar.", "Growth down, inflation easing. Short-term bonds and cash in dollars."), baixo]];
+  }
 
-  function num(v, d) { if (d === undefined) d = 2; return v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function num(v, d) { if (d === undefined) d = 2; return v.toLocaleString(EN ? "en-US" : "pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pct(v) { return (v < 0 ? "−" : "+") + num(Math.abs(v)) + "%"; }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function $(id) { return root.querySelector("#fa-" + id); }
@@ -35,18 +43,19 @@
     var o = {}; Object.keys(g).forEach(function (k) { o[k] = g[k].reduce(function (a, x) { return a + x; }, 0) / g[k].length; }); return o;
   }
   function macroOf(series) {
-    function at(s, m) { for (var i = 0; i < 3; i++) { var v = s[shift(m, -i)]; if (v != null) return v; } throw Error("sem dado"); }
+    function at(s, m) { for (var i = 0; i < 3; i++) { var v = s[shift(m, -i)]; if (v != null) return v; } throw Error("no data"); }
     function yoy(s, m) { return (at(s, m) / at(s, shift(m, -12)) - 1) * 100; }
     function mean(s, m, n) { var t = 0; for (var i = 0; i < n; i++) t += at(s, shift(m, -i)); return t / n; }
     var p2 = function (v) { return num(v) + "%"; };
     function year(s, l) { return [yoy(s, l), yoy(s, shift(l, -6)), p2]; }
+    var a12 = T("em 12 meses; há seis meses era", "over 12 months; six months ago it was");
     var spec = [
-      ["CPIAUCNS", "inf", "CPI cheio", "em 12 meses; há seis meses era", year, "É a inflação que o consumidor sente, com alimentos e energia. Por isso oscila mais."],
-      ["CPILFENS", "inf", "Núcleo do CPI", "em 12 meses; há seis meses era", year, "Tira alimentos e energia e mostra a tendência. É o que mais pesa na decisão de juros do Fed."],
-      ["T10YIE", "inf", "Inflação implícita de 10 anos", "na média do mês; há seis meses era", function (s, l) { return [at(s, l), at(s, shift(l, -6)), p2]; }, "É a inflação que o mercado de títulos embute no preço. Olha para a frente, enquanto o CPI olha para trás."],
-      ["INDPRO", "gro", "Produção industrial", "em 12 meses; há seis meses era", year, "Mede fábricas, minas e energia, a parte da economia que mais sente o ciclo."],
-      ["PAYEMS", "gro", "Emprego (payroll)", "ao ano nos últimos 3 meses; em 12 meses é", function (s, l) { return [(Math.pow(at(s, l) / at(s, shift(l, -3)), 4) - 1) * 100, yoy(s, l), p2]; }, "Se o ritmo recente supera o de 12 meses, a contratação está acelerando. Costuma reagir com atraso."],
-      ["ICSA", "gro", "Pedidos de seguro-desemprego", "na média de 3 meses; em 12 meses é", function (s, l) { return [mean(s, l, 3), mean(s, l, 12), function (v) { return num(v / 1000, 0) + " mil"; }]; }, "Sai toda semana e é o alerta mais rápido do emprego. Aqui, menos pedidos quer dizer mais crescimento."]];
+      ["CPIAUCNS", "inf", T("CPI cheio", "Headline CPI"), a12, year, T("É a inflação que o consumidor sente, com alimentos e energia. Por isso oscila mais.", "The inflation consumers feel, including food and energy. That is why it swings more.")],
+      ["CPILFENS", "inf", T("Núcleo do CPI", "Core CPI"), a12, year, T("Tira alimentos e energia e mostra a tendência. É o que mais pesa na decisão de juros do Fed.", "Strips out food and energy to show the trend. It weighs the most in the Fed's rate decisions.")],
+      ["T10YIE", "inf", T("Inflação implícita de 10 anos", "10-year breakeven inflation"), T("na média do mês; há seis meses era", "monthly average; six months ago it was"), function (s, l) { return [at(s, l), at(s, shift(l, -6)), p2]; }, T("É a inflação que o mercado de títulos embute no preço. Olha para a frente, enquanto o CPI olha para trás.", "The inflation the bond market prices in. It looks ahead, while CPI looks back.")],
+      ["INDPRO", "gro", T("Produção industrial", "Industrial production"), a12, year, T("Mede fábricas, minas e energia, a parte da economia que mais sente o ciclo.", "Measures factories, mines and utilities, the part of the economy that feels the cycle most.")],
+      ["PAYEMS", "gro", T("Emprego (payroll)", "Jobs (payrolls)"), T("ao ano nos últimos 3 meses; em 12 meses é", "annualized over the last 3 months; over 12 months it is"), function (s, l) { return [(Math.pow(at(s, l) / at(s, shift(l, -3)), 4) - 1) * 100, yoy(s, l), p2]; }, T("Se o ritmo recente supera o de 12 meses, a contratação está acelerando. Costuma reagir com atraso.", "If the recent pace beats the 12-month pace, hiring is speeding up. It tends to react late.")],
+      ["ICSA", "gro", T("Pedidos de seguro-desemprego", "Jobless claims"), T("na média de 3 meses; em 12 meses é", "3-month average; over 12 months it is"), function (s, l) { return [mean(s, l, 3), mean(s, l, 12), function (v) { return EN ? num(v / 1000, 0) + "K" : num(v / 1000, 0) + " mil"; }]; }, T("Sai toda semana e é o alerta mais rápido do emprego. Aqui, menos pedidos quer dizer mais crescimento.", "Released every week, it is the fastest warning on jobs. Here, fewer claims means more growth.")]];
     var marks = [];
     spec.forEach(function (x) {
       try {
@@ -65,25 +74,25 @@
     function last(id, n) { n = n || 1; var b = series[id]; return b && b.c.length >= n ? b.c[b.c.length - n] : null; }
     function mk(id, name, limit, why) {
       var q = data[id], v = q && q.m1; if (!isFinite(v)) return;
-      out.push({ name: name, lean: v >= limit ? -1 : v <= -limit ? 1 : 0, text: num(q.last) + ", " + pct(v) + " no mês", why: why });
+      out.push({ name: name, lean: v >= limit ? -1 : v <= -limit ? 1 : 0, text: num(q.last) + ", " + pct(v) + T(" no mês", " this month"), why: why });
     }
-    mk("dxy", "DXY (dólar)", .8, "O dólar financia o mundo. Quando sobe, a dívida em dólar pesa mais e a liquidez aperta.");
-    mk("move", "MOVE (volatilidade dos Treasuries)", 5, "Treasury é a garantia dos empréstimos. Se oscila demais, vale menos como garantia e o crédito encolhe.");
+    mk("dxy", T("DXY (dólar)", "DXY (dollar)"), .8, T("O dólar financia o mundo. Quando sobe, a dívida em dólar pesa mais e a liquidez aperta.", "The dollar funds the world. When it rises, dollar debt weighs more and liquidity tightens."));
+    mk("move", T("MOVE (volatilidade dos Treasuries)", "MOVE (Treasury volatility)"), 5, T("Treasury é a garantia dos empréstimos. Se oscila demais, vale menos como garantia e o crédito encolhe.", "Treasuries are the collateral behind lending. If they swing too much, they are worth less as collateral and credit shrinks."));
     var a = last("WDTGAL"), b = last("WDTGAL", 5);
-    if (a != null && b != null) { var c = (a - b) / 1e9; out.push({ name: "TGA (conta do Tesouro)", lean: c >= 50 ? -1 : c <= -50 ? 1 : 0, text: "US$ " + num(a / 1e9, 0) + " bi, " + (c < 0 ? "−" : "+") + num(Math.abs(c), 0) + " bi em 4 semanas", src: fonte("WDTGAL"), why: "Quando o Tesouro enche o caixa, tira dinheiro do sistema. Quando gasta, devolve." }); }
+    if (a != null && b != null) { var c = (a - b) / 1e9; out.push({ name: T("TGA (conta do Tesouro)", "TGA (Treasury account)"), lean: c >= 50 ? -1 : c <= -50 ? 1 : 0, text: EN ? "US$ " + num(a / 1e9, 0) + "B, " + (c < 0 ? "−" : "+") + num(Math.abs(c), 0) + "B over 4 weeks" : "US$ " + num(a / 1e9, 0) + " bi, " + (c < 0 ? "−" : "+") + num(Math.abs(c), 0) + " bi em 4 semanas", src: fonte("WDTGAL"), why: T("Quando o Tesouro enche o caixa, tira dinheiro do sistema. Quando gasta, devolve.", "When the Treasury builds up cash, it drains money from the system. When it spends, it puts it back.") }); }
     var S = series.SOFR, E = series.EFFR;
     if (S && E) {
       var m = {}; E.t.forEach(function (t, i) { m[t] = E.c[i]; });
       for (var i = S.t.length - 1; i >= 0; i--) if (m[S.t[i]] != null) {
         var x = Math.round((S.c[i] - m[S.t[i]]) * 100);
-        out.push({ name: "SOFR menos Fed Funds", friction: x >= 5, lean: x >= 5 ? -1 : 0, text: (x < 0 ? "−" : "") + Math.abs(x) + " pontos-base; alerta a partir de 5", src: fonte("SOFR"), why: "Compara o custo do dinheiro com garantia e sem garantia. Se o SOFR abre para cima, falta caixa no repo." });
+        out.push({ name: T("SOFR menos Fed Funds", "SOFR minus Fed Funds"), friction: x >= 5, lean: x >= 5 ? -1 : 0, text: (x < 0 ? "−" : "") + Math.abs(x) + T(" pontos-base; alerta a partir de 5", " basis points; alert from 5"), src: fonte("SOFR"), why: T("Compara o custo do dinheiro com garantia e sem garantia. Se o SOFR abre para cima, falta caixa no repo.", "Compares the cost of secured and unsecured money. If SOFR moves above, cash is short in repo.") });
         break;
       }
     }
     var r = last("RPONTTLD");
-    if (r != null) out.push({ name: "SRF (repo do Fed)", friction: r >= 1e10, lean: r >= 1e10 ? -1 : 0, text: "US$ " + num(r / 1e9, r >= 1e10 ? 0 : 1) + " bi; alerta a partir de 10 bi", src: fonte("RPONTTLD"), why: "É a válvula de emergência. Banco que recorre a ela não achou dinheiro no mercado." });
+    if (r != null) out.push({ name: T("SRF (repo do Fed)", "SRF (Fed repo)"), friction: r >= 1e10, lean: r >= 1e10 ? -1 : 0, text: "US$ " + num(r / 1e9, r >= 1e10 ? 0 : 1) + T(" bi; alerta a partir de 10 bi", "B; alert from 10B"), src: fonte("RPONTTLD"), why: T("É a válvula de emergência. Banco que recorre a ela não achou dinheiro no mercado.", "It is the emergency valve. A bank that taps it could not find money in the market.") });
     var M = series.M2SL;
-    if (M && M.c.length >= 13) { var f = (M.c[M.c.length - 1] / M.c[M.c.length - 13] - 1) * 100; out.push({ name: "M2 (dinheiro em circulação)", note: true, lean: 0, text: pct(f) + " em 12 meses", src: fonte("M2SL"), why: "É o pano de fundo da liquidez. Sai com atraso, então serve de contexto e não vota." }); }
+    if (M && M.c.length >= 13) { var f = (M.c[M.c.length - 1] / M.c[M.c.length - 13] - 1) * 100; out.push({ name: T("M2 (dinheiro em circulação)", "M2 (money supply)"), note: true, lean: 0, text: pct(f) + T(" em 12 meses", " over 12 months"), src: fonte("M2SL"), why: T("É o pano de fundo da liquidez. Sai com atraso, então serve de contexto e não vota.", "It is the liquidity backdrop. It comes out late, so it gives context and does not vote.") }); }
     return out;
   }
 
@@ -107,9 +116,9 @@
     var vq = live("vix"), vix = vq ? vq.last : undefined;
     var es = c("es"), dxy = c("dxy"), gold = c("ouro"), btc = c("btc"), oil = c("brent");
     var triggers = [];
-    if (vix > 20) triggers.push("VIX acima de 20");
-    if (es < -1 && dxy > 0 && gold > 0) triggers.push("S&P caindo mais de 1% com DXY e ouro subindo");
-    if (es <= -.25 && btc <= -1 && oil <= -.8) triggers.push("S&P, bitcoin e Brent caindo juntos");
+    if (vix > 20) triggers.push(T("VIX acima de 20", "VIX above 20"));
+    if (es < -1 && dxy > 0 && gold > 0) triggers.push(T("S&P caindo mais de 1% com DXY e ouro subindo", "S&P down more than 1% with DXY and gold rising"));
+    if (es <= -.25 && btc <= -1 && oil <= -.8) triggers.push(T("S&P, bitcoin e Brent caindo juntos", "S&P, bitcoin and Brent falling together"));
     var mac = macroOf(series), macro = mac.gro === null || mac.inf === null ? null : mac.gro ? 1 : -1;
     var votes = [macro, liq, day].filter(function (v) { return v !== null; }), sum = votes.reduce(function (a, b) { return a + b; }, 0);
     var call = triggers.length ? "Risk-off" : votes.length < 2 ? null : sum >= 2 ? "Risk-on" : sum === 1 ? "Risk-on fraco" : sum === 0 ? "Neutro" : sum === -1 ? "Risk-off fraco" : "Risk-off";
@@ -124,59 +133,65 @@
 
   function render(r, agenda) {
     var d = r.data;
-    $("call").textContent = r.call || "Sem leitura";
+    var CALL = { "Risk-on": "Risk-on", "Risk-on fraco": "Weak risk-on", "Neutro": "Neutral", "Risk-off fraco": "Weak risk-off", "Risk-off": "Risk-off" };
+    $("call").textContent = r.call ? (EN ? CALL[r.call] : r.call) : T("Sem leitura", "No reading");
     $("box").className = "fa-box" + (!r.call ? "" : r.call.indexOf("Risk-on") === 0 ? " on" : r.call.indexOf("Risk-off") === 0 ? " off" : "");
-    var M = { "1": "a favor", "-1": "contra" };
-    $("thesis").textContent = r.triggers.length ? "Gatilho ligado: " + r.triggers.join("; ") + "." :
-      "Cenário dos EUA " + (M[r.macro] || "sem leitura") + "; liquidez " + ({ "1": "a favor", "-1": "contra", "0": "dividida" }[r.liq] || "sem leitura") +
-      "; mercados do dia " + ({ "1": "a favor", "-1": "contra", "0": "sem direção" }[r.day] || "sem leitura") + ".";
-    function side(v) { return v === null ? "Sem leitura" : v > 0 ? "A favor" : v < 0 ? "Contra" : "Dividido"; }
-    function mv(id) { var v = d[id] && d[id].m1; return isFinite(v) ? pct(v) : "sem dado"; }
-    fill("layers", [["Macro", side(r.macro), r.mac.quad ? r.mac.quad[0] + ": crescimento " + (r.mac.gro ? "acelerando" : "desacelerando") + ", inflação " + (r.mac.inf ? "acelerando" : "desacelerando") : "Faltam marcadores"],
-      ["Liquidez", side(r.liq), "No mês: DXY " + mv("dxy") + ", MOVE " + mv("move")],
-      ["Dia", side(r.day), r.n ? r.up + " a favor, " + r.down + " contra, " + (r.n - r.up - r.down) + " sem lado" : "Sem cotações de hoje ainda"]].map(function (row) {
+    var sl = T("sem leitura", "no reading"), af = T("a favor", "supportive"), ct = T("contra", "against");
+    var M = { "1": af, "-1": ct };
+    $("thesis").textContent = r.triggers.length ? T("Gatilho ligado: ", "Trigger on: ") + r.triggers.join("; ") + "." :
+      T("Cenário dos EUA ", "US backdrop ") + (M[r.macro] || sl) + T("; liquidez ", "; liquidity ") + ({ "1": af, "-1": ct, "0": T("dividida", "split") }[r.liq] || sl) +
+      T("; mercados do dia ", "; today's markets ") + ({ "1": af, "-1": ct, "0": T("sem direção", "no direction") }[r.day] || sl) + ".";
+    function side(v) { return v === null ? T("Sem leitura", "No reading") : v > 0 ? T("A favor", "Supportive") : v < 0 ? T("Contra", "Against") : T("Dividido", "Split"); }
+    function mv(id) { var v = d[id] && d[id].m1; return isFinite(v) ? pct(v) : T("sem dado", "no data"); }
+    var ac = T("acelerando", "accelerating"), de = T("desacelerando", "slowing");
+    fill("layers", [["Macro", side(r.macro), r.mac.quad ? r.mac.quad[0] + T(": crescimento ", ": growth ") + (r.mac.gro ? ac : de) + T(", inflação ", ", inflation ") + (r.mac.inf ? ac : de) : T("Faltam marcadores", "Missing indicators")],
+      [T("Liquidez", "Liquidity"), side(r.liq), T("No mês: DXY ", "This month: DXY ") + mv("dxy") + ", MOVE " + mv("move")],
+      [T("Dia", "Day"), side(r.day), r.n ? (EN ? r.up + " supportive, " + r.down + " against, " + (r.n - r.up - r.down) + " neutral" : r.up + " a favor, " + r.down + " contra, " + (r.n - r.up - r.down) + " sem lado") : T("Sem cotações de hoje ainda", "No quotes for today yet")]].map(function (row) {
       var tr = el("tr"); row.forEach(function (t, i) { var td = el("td", t); if (!i) td.className = "fa-k"; tr.appendChild(td); }); return tr; }));
-    fill("reasons", [["Contra", r.against], ["A favor", r.favor], ["Sem lado", r.flat]].map(function (x) {
-      var p = el("p"); p.appendChild(el("b", x[0] + ": ")); p.appendChild(document.createTextNode(x[1].length ? x[1].join("; ") + "." : "nenhum bloco.")); return p; }));
-    function miss() { return el("p", "Sem dado nesta atualização.", "fa-d"); }
+    fill("reasons", [[T("Contra", "Against"), r.against], [T("A favor", "Supportive"), r.favor], [T("Sem lado", "Neutral"), r.flat]].map(function (x) {
+      var p = el("p"); p.appendChild(el("b", x[0] + ": ")); p.appendChild(document.createTextNode(x[1].length ? x[1].join("; ") + "." : T("nenhum bloco.", "none."))); return p; }));
+    function miss() { return el("p", T("Sem dado nesta atualização.", "No data in this update."), "fa-d"); }
     ["inf", "gro"].forEach(function (a) {
       var l = r.mac.marks.filter(function (m) { return m.axis === a; });
-      fill(a, l.length ? l.map(function (m) { return card(m.name, m.text + ". Dado de " + m.ref + "." + (m.src || ""), m.why, m.up ? "Acelerando" : "Desacelerando", m.up === (a === "gro") ? "on" : "off"); }) : [miss()]);
+      fill(a, l.length ? l.map(function (m) { return card(m.name, m.text + T(". Dado de ", ". Data for ") + m.ref + "." + (m.src || ""), m.why, m.up ? T("Acelerando", "Accelerating") : T("Desacelerando", "Slowing"), m.up === (a === "gro") ? "on" : "off"); }) : [miss()]);
     });
     fill("quad", QUADS.map(function (q) { var c = el("div", "", q === r.mac.quad ? "now" : ""); c.appendChild(el("b", q[0] + " " + q[1])); c.appendChild(document.createTextNode(q[4])); return c; }));
-    $("caps").textContent = r.mac.quad ? "Agora: " + r.mac.quad[0] + ". Tetos do Farol: " + r.mac.quad[5] + ". Nos testes, o quadrante não serviu para prever o mês seguinte com segurança." : "Sem maioria nos marcadores.";
-    fill("liq", r.gauges.length ? r.gauges.map(function (g) { return card(g.name, g.text + "." + (g.src || ""), g.why, g.note ? "Contexto" : g.lean > 0 ? "A favor" : g.lean < 0 ? "Contra" : "Neutro", g.lean > 0 ? "on" : g.lean < 0 ? "off" : ""); }) : [miss()]);
+    $("caps").textContent = r.mac.quad ? (EN ? "Now: " + r.mac.quad[0] + ". Farol caps: " + r.mac.quad[5] + ". In testing, the quadrant did not reliably predict the following month." : "Agora: " + r.mac.quad[0] + ". Tetos do Farol: " + r.mac.quad[5] + ". Nos testes, o quadrante não serviu para prever o mês seguinte com segurança.") : T("Sem maioria nos marcadores.", "No majority among the indicators.");
+    fill("liq", r.gauges.length ? r.gauges.map(function (g) { return card(g.name, g.text + "." + (g.src || ""), g.why, g.note ? T("Contexto", "Context") : g.lean > 0 ? T("A favor", "Supportive") : g.lean < 0 ? T("Contra", "Against") : T("Neutro", "Neutral"), g.lean > 0 ? "on" : g.lean < 0 ? "off" : ""); }) : [miss()]);
     function g(n) { return r.gauges.filter(function (x) { return x.name.indexOf(n) === 0; })[0]; }
     var fr = [g("SOFR"), g("SRF")], tga = g("TGA");
+    var sl2 = T("sem leitura.", "no reading.");
     fill("check", [
-      ["DXY e MOVE", r.liq === null ? "sem leitura." : r.liq > 0 ? "os dois caem; o guia aceita manter ou ampliar risco, dentro dos tetos." : r.liq < 0 ? "os dois sobem; o guia pede reduzir o que oscila mais." : "não concordam; o guia não pede mudança."],
-      ["Conta do Tesouro", !tga ? "sem leitura." : tga.lean < 0 ? "enchendo; tira dinheiro do sistema." : tga.lean > 0 ? "esvaziando; põe dinheiro no sistema." : "quase estável."],
-      ["SOFR e SRF", fr.some(function (x) { return x && x.friction; }) ? "alerta de atrito; hora de rever posições alavancadas." : fr.every(Boolean) ? "sem alerta." : "leitura incompleta."],
-      ["Quadrante", r.mac.quad ? r.mac.quad[0] + " " + r.mac.quad[1] + "; tetos: " + r.mac.quad[5] + "." : "sem maioria; manter os tetos anteriores."]
+      [T("DXY e MOVE", "DXY and MOVE"), r.liq === null ? sl2 : r.liq > 0 ? T("os dois caem; o guia aceita manter ou ampliar risco, dentro dos tetos.", "both falling; the guide allows keeping or adding risk, within the caps.") : r.liq < 0 ? T("os dois sobem; o guia pede reduzir o que oscila mais.", "both rising; the guide calls for cutting what swings the most.") : T("não concordam; o guia não pede mudança.", "they disagree; the guide calls for no change.")],
+      [T("Conta do Tesouro", "Treasury account"), !tga ? sl2 : tga.lean < 0 ? T("enchendo; tira dinheiro do sistema.", "filling up; drains money from the system.") : tga.lean > 0 ? T("esvaziando; põe dinheiro no sistema.", "emptying; puts money into the system.") : T("quase estável.", "nearly stable.")],
+      [T("SOFR e SRF", "SOFR and SRF"), fr.some(function (x) { return x && x.friction; }) ? T("alerta de atrito; hora de rever posições alavancadas.", "friction alert; time to review leveraged positions.") : fr.every(Boolean) ? T("sem alerta.", "no alert.") : T("leitura incompleta.", "incomplete reading.")],
+      [T("Quadrante", "Quadrant"), r.mac.quad ? r.mac.quad[0] + " " + r.mac.quad[1] + T("; tetos: ", "; caps: ") + r.mac.quad[5] + "." : T("sem maioria; manter os tetos anteriores.", "no majority; keep the previous caps.")]
     ].map(function (x) { var li = el("li"); li.appendChild(el("b", x[0] + ": ")); li.appendChild(document.createTextNode(x[1])); return li; }));
     var parts = [], ib = d.ibov, br = d.brl;
     if (ib && isFinite(ib.last)) parts.push("Ibovespa " + num(ib.last, 0) + " (" + pct(ib.chg) + ")");
-    if (br && isFinite(br.last)) parts.push("dólar R$ " + num(br.last));
-    $("br").textContent = parts.length ? parts.join(". ") + ". Antes da abertura, são os números do último pregão." : "Sem dado.";
+    if (br && isFinite(br.last)) parts.push(T("dólar R$ ", "dollar R$ ") + num(br.last));
+    $("br").textContent = parts.length ? parts.join(". ") + T(". Antes da abertura, são os números do último pregão.", ". Before the open, these are the last session's numbers.") : T("Sem dado.", "No data.");
     events(r.mac, agenda);
   }
 
   // Agenda: datas oficiais de data/agenda-eua.json (Fed, BLS, BEA, NYSE), com o que cada resultado sugere.
-  var KIND = { cpi: ["Inflação ao consumidor (CPI)", "inf"], pce: ["PCE, a inflação que o Fed usa", "inf"], nfp: ["Payroll (emprego)", "gro"], gdp: ["PIB", "gro"], fomc: ["Decisão de juros do Fed (FOMC)", "rate"] };
-  var HOL = { newyear: "Ano-Novo", mlk: "Martin Luther King Jr.", wash: "Aniversário de Washington", goodfri: "Sexta-feira Santa", memorial: "Memorial Day", juneteenth: "Juneteenth", indep: "Independência dos EUA", labor: "Dia do Trabalho", thanks: "Ação de Graças", xmas: "Natal", xmaseve: "véspera de Natal" };
+  var KIND = { cpi: [["Inflação ao consumidor (CPI)", "Consumer prices (CPI)"], "inf"], pce: [["PCE, a inflação que o Fed usa", "PCE, the Fed's inflation gauge"], "inf"], nfp: [["Payroll (emprego)", "Payrolls (jobs)"], "gro"], gdp: [["PIB", "GDP"], "gro"], fomc: [["Decisão de juros do Fed (FOMC)", "Fed rate decision (FOMC)"], "rate"] };
+  var HOL = { newyear: ["Ano-Novo", "New Year's Day"], mlk: ["Martin Luther King Jr.", "Martin Luther King Jr. Day"], wash: ["Aniversário de Washington", "Washington's Birthday"], goodfri: ["Sexta-feira Santa", "Good Friday"], memorial: ["Memorial Day", "Memorial Day"], juneteenth: ["Juneteenth", "Juneteenth"], indep: ["Independência dos EUA", "Independence Day"], labor: ["Dia do Trabalho", "Labor Day"], thanks: ["Ação de Graças", "Thanksgiving"], xmas: ["Natal", "Christmas"], xmaseve: ["véspera de Natal", "Christmas Eve"] };
+  function hol(h) { return HOL[h] ? " (" + T(HOL[h][0], HOL[h][1]) + ")" : ""; }
   function scenario(e, mac) {
-    var k = KIND[e.k], f = e.exp && e.exp.pt ? e.exp.pt : null;
-    var up = f ? "Acima de " + f : "Acima do esperado", dn = f ? "Abaixo de " + f : "Abaixo do esperado";
-    function vs(now, dir) { return now === null ? "" : now === dir ? " e reforça a leitura atual" : " e contraria a leitura atual"; }
-    var T = { inf: [up + ", pressiona os juros" + vs(mac.inf, true) + ".", dn + ", alivia os juros" + vs(mac.inf, false) + "."],
-      gro: [up + ", mostra economia mais forte" + vs(mac.gro, true) + ".", dn + ", mais fraca" + vs(mac.gro, false) + "."],
-      rate: ["Juros acima do esperado: aperto maior, ruim para o risco.", "Abaixo: alívio, bom para o risco."] }[k[1]];
-    return { name: k[0], text: T.join(" ") };
+    var k = KIND[e.k], lg = EN ? "en" : "pt", f = e.exp && e.exp[lg] ? e.exp[lg] : null;
+    var up = f ? T("Acima de ", "Above ") + f : T("Acima do esperado", "Above expectations"), dn = f ? T("Abaixo de ", "Below ") + f : T("Abaixo do esperado", "Below expectations");
+    function vs(now, dir) { return now === null ? "" : now === dir ? T(" e reforça a leitura atual", " and backs the current reading") : T(" e contraria a leitura atual", " and goes against the current reading"); }
+    var X = { inf: [up + T(", pressiona os juros", ", pushes rates up") + vs(mac.inf, true) + ".", dn + T(", alivia os juros", ", eases rates") + vs(mac.inf, false) + "."],
+      gro: [up + T(", mostra economia mais forte", ", shows a stronger economy") + vs(mac.gro, true) + ".", dn + T(", mais fraca", ", a weaker one") + vs(mac.gro, false) + "."],
+      rate: [T("Juros acima do esperado: aperto maior, ruim para o risco.", "Rates above expectations: more tightening, bad for risk."), T("Abaixo: alívio, bom para o risco.", "Below: relief, good for risk.")] }[k[1]];
+    return { name: T(k[0][0], k[0][1]), text: X.join(" ") };
   }
   function events(mac, agenda) {
     var now = Date.now(), FOR = -3 * 36e5;
-    function day(t) { return new Date(t).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza", weekday: "long", day: "2-digit", month: "2-digit" }); }
-    function hour(t) { return new Date(t).toLocaleTimeString("pt-BR", { timeZone: "America/Fortaleza", hour: "2-digit", minute: "2-digit" }); }
+    var LOC = EN ? "en-US" : "pt-BR";
+    function day(t) { return new Date(t).toLocaleDateString(LOC, EN ? { timeZone: "America/Fortaleza", weekday: "long", month: "short", day: "numeric" } : { timeZone: "America/Fortaleza", weekday: "long", day: "2-digit", month: "2-digit" }); }
+    function hour(t) { return new Date(t).toLocaleTimeString(LOC, EN ? { timeZone: "America/Fortaleza", hour: "numeric", minute: "2-digit" } : { timeZone: "America/Fortaleza", hour: "2-digit", minute: "2-digit" }); }
     var list = ((agenda && agenda.events) || []).map(function (e) { return { e: e, at: Date.parse(e.t) }; })
       .filter(function (x) { return isFinite(x.at) && x.at > now && (KIND[x.e.k] || x.e.k === "closed" || x.e.k === "early"); })
       .sort(function (a, b) { return a.at - b.at; }).slice(0, 8);
@@ -186,22 +201,25 @@
       if (i === 3) { out = mais; lastD = ""; }
       var dd = day(x.at); if (dd !== lastD) { out.push(el("h4", dd.charAt(0).toUpperCase() + dd.slice(1))); lastD = dd; }
       var p = el("p"), e = x.e;
-      if (KIND[e.k]) { var s = scenario(e, mac); p.appendChild(el("b", hour(x.at) + " EUA, " + s.name + ". ")); p.appendChild(document.createTextNode(s.text)); }
-      else p.appendChild(el("b", e.k === "closed" ? "Bolsa de Nova York fechada" + (HOL[e.h] ? " (" + HOL[e.h] + ")" : "") + "." : "Pregão reduzido em Nova York" + (HOL[e.h] ? " (" + HOL[e.h] + ")" : "") + ": ações até " + hour(x.at) + "."));
+      if (KIND[e.k]) { var s = scenario(e, mac); p.appendChild(el("b", hour(x.at) + T(" EUA, ", " US, ") + s.name + ". ")); p.appendChild(document.createTextNode(s.text)); }
+      else p.appendChild(el("b", e.k === "closed" ? T("Bolsa de Nova York fechada", "New York Stock Exchange closed") + hol(e.h) + "." : T("Pregão reduzido em Nova York", "Early close in New York") + hol(e.h) + T(": ações até ", ": stocks until ") + hour(x.at) + "."));
       out.push(p);
     });
-    fill("events", curta.length ? curta : [el("p", "Sem datas guardadas para os próximos dias.", "fa-d")]);
+    fill("events", curta.length ? curta : [el("p", T("Sem datas guardadas para os próximos dias.", "No dates stored for the coming days."), "fa-d")]);
     if ($("events-mais")) { fill("events-mais", mais); $("events-mais-box").hidden = !mais.length; }
   }
 
   var data = null, agenda = null;
   function draw() {
     if (!data) return;
+    EN = (document.documentElement.lang || "pt").indexOf("en") === 0;
+    root.setAttribute("lang", EN ? "en" : "pt-BR");
+    textos();
     SRC = data.series_src || {};
     var r = compute(data.quotes || {}, new Date(), data.series || {});
     render(r, agenda);
     // SITE-023: data e hora ficam no selo do título; aqui só as fontes
-    $("status").textContent = "Cotações: " + ((data.sources && data.sources.quotes) || "Yahoo Finance") + ". Marcadores: " + ((data.sources && data.sources.series) || "FRED") + ".";
+    $("status").textContent = T("Cotações: ", "Quotes: ") + fontes((data.sources && data.sources.quotes) || "Yahoo Finance") + T(". Marcadores: ", ". Indicators: ") + fontes((data.sources && data.sources.series) || "FRED") + ".";
     root.classList.add("ready");
   }
   fetch("data/agenda-eua.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
@@ -233,8 +251,9 @@
         data = junta(vistos); draw();
       })
       .catch(function () { falhou++; })
-      .then(function () { if (--pend === 0 && !data) $("status").textContent = "Dados do Farol indisponíveis no momento."; });
+      .then(function () { if (--pend === 0 && !data) $("status").textContent = T("Dados do Farol indisponíveis no momento.", "Farol data is unavailable right now."); });
   }
+  document.addEventListener("langchange", draw);   // SITE-031: redesenha no idioma escolhido
   pega("data/farol.json?t=" + Date.now());
   pega(RAMO + "?t=" + Date.now());
 })();
