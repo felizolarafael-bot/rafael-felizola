@@ -32,6 +32,8 @@ jobs:
       - name: Gerar e gravar no ramo farol-dados
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # SITE-029: chave gratuita da API do FRED (seguro-desemprego). Sem o segredo, o passo segue sem o FRED.
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           set -e
           mkdir -p fd && cd fd
