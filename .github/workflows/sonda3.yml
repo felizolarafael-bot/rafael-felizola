@@ -9,7 +9,7 @@ jobs:
       - name: Testa as fontes (sem credenciais)
         run: |
           UA="Mozilla/5.0 (my-site-benchmark)"   # o mesmo que o gerar_benchmark.py usa no PC
-          t() { code=$(curl -s -o /tmp/r -w "%{http_code}" -m 60 -A "$UA" "$1"); echo "$code  $(wc -c < /tmp/r) bytes  $2"; }
+          t() { code=$(curl -s -L -o /tmp/r -w "%{http_code} %{url_effective}" -m 60 -A "$UA" "$1"); echo "$code  $(wc -c < /tmp/r) bytes  $2  $(head -c 4 /tmp/r | od -An -c | tr -d " ")"; }
           t "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/navhist-us-en-spy.xlsx" "State Street SPY NAV"
           t "https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?range=5d&interval=1d" "Yahoo Ibovespa"
           t "https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?range=5d&interval=1d" "Yahoo dolar/real"
