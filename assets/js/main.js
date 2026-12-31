@@ -595,3 +595,19 @@ window.I18N = {
   fetch("data/performance.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { d = j; put(); }).catch(function () {});
   document.addEventListener("langchange", put);
 })();
+
+// SITE-032 (31/12/2026): o ícone (i) tem uns 10 px; no celular, um toque até 22 px dele abre a dica.
+(function () {
+  var R = 22;
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest || t.closest(".info, a, button, summary, input, select, label, [role=button]")) return;
+    var x = e.clientX, y = e.clientY, best = null, dist = R;
+    document.querySelectorAll(".info").forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (!r.width) return;
+      var dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= dist) { dist = d; best = el; }
+    });
+    if (best) best.focus();
+  });
+})();
