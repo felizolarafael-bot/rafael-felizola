@@ -54,6 +54,10 @@ FRED = {
 }
 DIARIAS = {"T10YIE": 200, "SOFR": 15, "EFFR": 15, "RPONTTLD": 10}
 URL_FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}&cosd={d}"
+# SITE-029 (31/12/2026): API oficial do FRED, com chave gratuita na variável FRED_API_KEY (segredo do GitHub / Windows).
+# Usada para o que as fontes oficiais não cobrem (seguro-desemprego: o Departamento do Trabalho bloqueia acesso automático).
+URL_FRED_API = ("https://api.stlouisfed.org/fred/series/observations?series_id={s}&api_key={k}"
+                "&file_type=json&observation_start={d}")
 
 
 # --- fontes oficiais (SITE-021) -------------------------------------------------------------------------
@@ -264,6 +268,24 @@ def serie(bruto, mult=1, ultimos=None):
     return {"t": t, "c": c}
 
 
+def serie_api(bruto, mult=1, ultimos=None):
+    """JSON da API do FRED -> {t, c}; pula dias sem dado ('.')."""
+    t, c = [], []
+    for o in json.loads(bruto).get("observations", []):
+        try:
+            v = float(o["value"])
+            d = dt.datetime.strptime(o["date"], "%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
+        except (KeyError, ValueError):
+            continue
+        t.append(int(d.timestamp()))
+        c.append(round(v * mult, 6))
+    if len(c) < 3:
+        raise ValueError("série curta")
+    if ultimos:
+        t, c = t[-ultimos:], c[-ultimos:]
+    return {"t": t, "c": c}
+
+
 CHAVE_PROIBIDA = re.compile(r"(usd|dollar|dolar|balance|saldo|equity|cash|caixa|amount|valor|price|preco|"
                             r"strike|quantity|qty|contracts|notional|account)", re.I)
 
@@ -333,11 +355,15 @@ def gerar(anterior, agora=None, fred=True, oficial=True):
             src[sid] = OFICIAL_NOME[sid]
             feitos.add(sid)
     desde = (agora - dt.timedelta(days=3 * 366)).strftime("%Y-%m-%d")
-    for s, mult in (FRED.items() if fred else []):
+    chave = os.environ.get("FRED_API_KEY", "").strip()
+    for s, mult in (FRED.items() if (fred or chave) else []):
         if s in feitos:
             continue
         try:
-            series[s] = serie(baixar(URL_FRED.format(s=s, d=desde)), mult, DIARIAS.get(s))
+            if chave:   # a chave nunca vai para o arquivo nem para o log: as falhas registram só o tipo do erro
+                series[s] = serie_api(baixar(URL_FRED_API.format(s=s, k=chave, d=desde)), mult, DIARIAS.get(s))
+            else:
+                series[s] = serie(baixar(URL_FRED.format(s=s, d=desde)), mult, DIARIAS.get(s))
             s_at[s] = agora.isoformat(timespec="seconds")
             src[s] = "FRED"
         except Exception as e:
