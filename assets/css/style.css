@@ -693,3 +693,7 @@ a:hover { color: var(--focus); }
 .fa-mais > summary { padding: .85rem 0 .2rem; cursor: pointer; color: var(--gold-soft); font-weight: 600; font-size: .95rem; }   /* mesmo triângulo do "Ver em tabela" do gráfico */
 .fa-mais > summary:hover { color: var(--gold); }
 .fa-mais > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+
+/* SITE-032 (31/12/2026): revisão no celular. Dicas (i) legíveis e dentro da tela; a aparência não muda. */
+.info::after { text-transform: none; letter-spacing: normal; }
+.perf-tile:nth-child(2n) .info::after { left: auto; right: 0; }
