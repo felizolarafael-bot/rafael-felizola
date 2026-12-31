@@ -1,0 +1,17 @@
+name: Sonda fontes do benchmark
+on:
+  push:
+    branches: [felizolarafael-bot-patch-30]
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testa as fontes (sem credenciais)
+        run: |
+          UA="Mozilla/5.0 (my-site-benchmark)"   # o mesmo que o gerar_benchmark.py usa no PC
+          t() { code=$(curl -s -o /tmp/r -w "%{http_code}" -m 60 -A "$UA" "$1"); echo "$code  $(wc -c < /tmp/r) bytes  $2"; }
+          t "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/navhist-us-en-spy.xlsx" "State Street SPY NAV"
+          t "https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?range=5d&interval=1d" "Yahoo Ibovespa"
+          t "https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?range=5d&interval=1d" "Yahoo dolar/real"
+          t "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=01/12/2026&dataFinal=31/12/2026" "Banco Central CDI"
+          t "https://api.tastyworks.com/customers/me" "tastytrade API (sem login: 401 esperado)"
