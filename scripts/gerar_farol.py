@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import urllib.request
+import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA_PADRAO = os.path.join(os.path.dirname(AQUI), "data", "farol.json")
@@ -65,8 +66,12 @@ URL_TGA = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/a
            "?filter=record_date:gte:{d}&sort=-record_date&page%5Bsize%5D=1000")
 URL_TESOURO = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                "{a}/all?type={tipo}&field_tdr_date_value={a}&page&_format=csv")
+# SITE-028 (31/12/2026): produção industrial e M2 direto do Fed (o FRED não responde nem do PC nem da nuvem).
+URL_FED_IP = "https://www.federalreserve.gov/releases/g17/ipdisk/ip_sa.txt"
+URL_FED_H6 = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H6&filetype=zip"
 OFICIAL_NOME = {"CPIAUCNS": "BLS", "CPILFENS": "BLS", "PAYEMS": "BLS", "SOFR": "Fed de NY", "EFFR": "Fed de NY",
-                "RPONTTLD": "Fed de NY", "WDTGAL": "Tesouro dos EUA", "T10YIE": "Tesouro dos EUA"}
+                "RPONTTLD": "Fed de NY", "WDTGAL": "Tesouro dos EUA", "T10YIE": "Tesouro dos EUA",
+                "INDPRO": "Fed", "M2SL": "Fed"}
 
 
 def _epoch(d):
@@ -158,8 +163,36 @@ def implicita_10a(nominal, real, ultimos=None):
     return _montar([(d, round(nominal[d] - real[d], 2)) for d in nominal if d in real], ultimos)
 
 
+def fed_ip(bruto, ultimos=36):
+    """G.17 do Fed (ip_sa.txt): linhas '"B50001"  ANO  jan ... dez' do índice total com ajuste sazonal -> série mensal."""
+    pares = []
+    for ln in bruto.decode("latin1").splitlines():
+        p = ln.split()
+        if len(p) < 3 or p[0].strip('"') != "B50001" or not p[1].isdigit():
+            continue
+        for m, v in enumerate(p[2:14], start=1):
+            try:
+                pares.append((dt.date(int(p[1]), m, 1), float(v)))
+            except ValueError:
+                continue
+    return _montar(pares, ultimos, minimo=13)
+
+
+def fed_m2(bruto, ultimos=36):
+    """H.6 do Fed (pacote zip, H6_data.xml): série M2.M (mensal, com ajuste sazonal, em bilhões, como o M2SL do FRED)."""
+    xml = zipfile.ZipFile(io.BytesIO(bruto)).read("H6_data.xml").decode("utf-8", "replace")
+    m = re.search(r'<kf:Series[^>]*SERIES_NAME="M2\.M"[^>]*>(.*?)</kf:Series>', xml, re.S)
+    if not m:
+        raise ValueError("H.6 sem a série M2.M")
+    pares = []
+    for st, v, t in re.findall(r'<frb:Obs OBS_STATUS="(\w+)" OBS_VALUE="([-\d.]+)" TIME_PERIOD="(\d{4}-\d{2})', m.group(1)):
+        if st == "A":
+            pares.append((dt.date(int(t[:4]), int(t[5:7]), 1), float(v)))
+    return _montar(pares, ultimos, minimo=13)
+
+
 def oficiais(agora):
-    """Busca os 8 marcadores nas fontes oficiais. Devolve (séries, falhas)."""
+    """Busca os 10 marcadores nas fontes oficiais. Devolve (séries, falhas)."""
     out, falhas = {}, []
     def tentar(sid, f):
         try:
@@ -180,6 +213,8 @@ def oficiais(agora):
             real.update(tesouro_10a(baixar(URL_TESOURO.format(a=a, tipo="daily_treasury_real_yield_curve"))))
         return implicita_10a(nom, real, DIARIAS["T10YIE"])
     tentar("T10YIE", t10)
+    tentar("INDPRO", lambda: fed_ip(baixar(URL_FED_IP)))
+    tentar("M2SL", lambda: fed_m2(baixar(URL_FED_H6)))
     return out, falhas
 
 
@@ -317,10 +352,10 @@ def gerar(anterior, agora=None, fred=True, oficial=True):
 
 
 def rotulo_fontes(src):
-    usadas = [n for n in ("BLS", "Tesouro dos EUA", "Fed de NY") if n in src.values()]
+    usadas = [n for n in ("BLS", "Tesouro dos EUA", "Fed", "Fed de NY") if n in src.values()]
     if not usadas:
         return "FRED (Fed de St. Louis)"
-    return ", ".join(usadas) + (" (oficiais) e FRED" if "FRED" in src.values() or len(src) < 11 else " (oficiais)")
+    return ", ".join(usadas) + " (oficiais)" + (" e FRED" if "FRED" in src.values() else "")
 
 
 def main():

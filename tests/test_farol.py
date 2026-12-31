@@ -134,3 +134,43 @@ def test_juntar_leva_a_fonte():
     a = {"series": {"SOFR": {"t": [1], "c": [1]}}, "series_at": {"SOFR": "2026-12-22T10:00:00+00:00"}, "series_src": {"SOFR": "FRED"}}
     b = {"series": {"SOFR": {"t": [2], "c": [2]}}, "series_at": {"SOFR": "2026-12-23T10:00:00+00:00"}, "series_src": {"SOFR": "Fed de NY"}}
     assert gf.juntar(a, b)["series_src"]["SOFR"] == "Fed de NY"
+
+
+# --- SITE-028: produção industrial (G.17) e M2 (H.6) direto do Fed. Formatos dos arquivos públicos; números fictícios.
+import io, zipfile
+
+
+def test_fed_ip_le_total_index_sa():
+    linhas = ['"B50001: Total index"']
+    for a in (2024, 2025, 2026):
+        vals = ["%.4f" % (100 + a - 2024 + m / 100) for m in range(12)]
+        if a == 2026:
+            vals[11] = ""   # dezembro ainda não saiu
+        linhas.append('"B50001"        %d       ' % a + "    ".join(vals))
+    linhas.append('"B51000"        2026       1.0    2.0')
+    s = gf.fed_ip("\r\n".join(linhas).encode("latin1"))
+    assert len(s["c"]) == 35 and s["c"][-1] == 102.1
+    assert dt.datetime.fromtimestamp(s["t"][-1], dt.timezone.utc).strftime("%Y-%m-%d") == "2026-11-01"
+
+
+def _zip_h6(series_xml):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("H6_data.xml", "<frb:DataSet id=\"H6_M2\">" + series_xml + "</frb:DataSet>")
+    return b.getvalue()
+
+
+def test_fed_m2_le_serie_mensal_sa():
+    obs = "".join('<frb:Obs OBS_STATUS="A" OBS_VALUE="%d" TIME_PERIOD="%s" />' % (22000 + i, "%d-%02d-01" % (2025 + (i // 12), i % 12 + 1)) for i in range(23))
+    nsa = '<kf:Series ADJUSTED="NSA" FREQ="129" SERIES_NAME="M2_N.M">' + obs.replace('"A" OBS_VALUE="2', '"A" OBS_VALUE="9') + "</kf:Series>"
+    sa = '<kf:Series ADJUSTED="SA" FREQ="129" SERIES_NAME="M2.M">' + obs + '<frb:Obs OBS_STATUS="ND" OBS_VALUE="-9999" TIME_PERIOD="2026-12-01" /></kf:Series>'
+    s = gf.fed_m2(_zip_h6(nsa + sa))
+    assert len(s["c"]) == 23 and s["c"][-1] == 22022
+    assert dt.datetime.fromtimestamp(s["t"][-1], dt.timezone.utc).strftime("%Y-%m-%d") == "2026-11-01"
+
+
+def test_fed_m2_sem_serie_falha():
+    try:
+        gf.fed_m2(_zip_h6('<kf:Series SERIES_NAME="M1.M"></kf:Series>')); assert False
+    except ValueError:
+        pass
