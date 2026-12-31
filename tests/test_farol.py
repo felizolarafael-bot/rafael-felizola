@@ -174,3 +174,35 @@ def test_fed_m2_sem_serie_falha():
         gf.fed_m2(_zip_h6('<kf:Series SERIES_NAME="M1.M"></kf:Series>')); assert False
     except ValueError:
         pass
+
+
+# --- SITE-029: API oficial do FRED (chave gratuita em FRED_API_KEY) para o que as fontes oficiais não cobrem (seguro-desemprego).
+def test_serie_api_do_fred():
+    j = {"observations": [{"date": "2026-12-%02d" % d, "value": v} for d, v in ((5, "200000"), (12, "."), (19, "210000"), (26, "205000"))]}
+    s = gf.serie_api(json.dumps(j).encode())
+    assert s["c"] == [200000, 210000, 205000]
+
+
+def test_gerar_usa_api_do_fred_com_chave_e_nao_vaza(monkeypatch):
+    urls = []
+    def falso(url):
+        urls.append(url)
+        if "api.stlouisfed.org" in url:
+            return json.dumps({"observations": [{"date": "2026-12-%02d" % d, "value": "2%d0000" % d} for d in (5, 12, 19, 26)]}).encode()
+        raise OSError("sem rede")
+    monkeypatch.setattr(gf, "baixar", falso)
+    monkeypatch.setattr(gf, "oficiais", lambda agora: ({k: {"t": [1, 2, 3], "c": [1, 2, 3]} for k in gf.FRED if k != "ICSA"}, []))
+    monkeypatch.setenv("FRED_API_KEY", "chave-secreta-123")
+    d, falhas = gf.gerar({}, fred=False)
+    assert d["series"]["ICSA"]["c"][-1] == 2260000 and d["series_src"]["ICSA"] == "FRED"
+    assert any("series_id=ICSA" in u for u in urls) and not any("fredgraph" in u for u in urls)
+    assert "chave-secreta-123" not in json.dumps(d) + " ".join(falhas)
+
+
+def test_sem_chave_e_sem_fred_nao_busca(monkeypatch):
+    urls = []
+    monkeypatch.setattr(gf, "baixar", lambda url: urls.append(url) or (_ for _ in ()).throw(OSError("sem rede")))
+    monkeypatch.setattr(gf, "oficiais", lambda agora: ({}, []))
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    gf.gerar({}, fred=False)
+    assert not any("stlouisfed" in u for u in urls)
