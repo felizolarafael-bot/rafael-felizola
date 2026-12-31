@@ -1,6 +1,8 @@
 # Dados do site na nuvem (SITE-033, 31/12/2026; caminho A do design de jan/2027, aprovado pelo Rafael).
 # Busca na API da tastytrade (app OAuth só de leitura) as transações e a margem de fim de dia, roda os mesmos
-# geradores do PC e grava SÓ os JSON do site (em %) no ramo site-dados. Os dados brutos (tx_raw, margem) ficam
+# geradores do PC e grava SÓ os JSON do site (em %) no ramo site-dados. A regra oficial do journal
+# (journal-rebuild.py) é privada: fica no segredo JOURNAL_REBUILD_PY e só existe na pasta temporária (decisão do
+# Rafael, 31/12/2026). Os dados brutos (tx_raw, margem) ficam
 # na pasta temporária do servidor e somem no fim da execução: nunca vão para o repositório nem para o registro.
 # Fase 1 (agora): roda em paralelo com o PC e compara com o que o PC publicou no main. O site continua lendo o main.
 # Fase 2 (depois de alguns dias iguais e com o ok do Rafael): o site passa a ler o mais recente dos dois, como o Farol.
@@ -36,10 +38,11 @@ jobs:
           TASTY_CLIENT_SECRET: ${{ secrets.TASTY_CLIENT_SECRET }}
           TASTY_REFRESH_TOKEN: ${{ secrets.TASTY_REFRESH_TOKEN }}
           TASTY_ACCOUNT: ${{ secrets.TASTY_ACCOUNT }}
+          JOURNAL_REBUILD_PY: ${{ secrets.JOURNAL_REBUILD_PY }}
         run: |
           set -euo pipefail
-          if [ -z "$TASTY_REFRESH_TOKEN" ] || [ -z "$TASTY_CLIENT_SECRET" ] || [ -z "$TASTY_ACCOUNT" ]; then
-            echo "Segredos da tastytrade ainda não cadastrados no GitHub; nada a fazer."
+          if [ -z "$TASTY_REFRESH_TOKEN" ] || [ -z "$TASTY_CLIENT_SECRET" ] || [ -z "$TASTY_ACCOUNT" ] || [ -z "$JOURNAL_REBUILD_PY" ]; then
+            echo "Segredos da tastytrade ou do journal ainda não cadastrados no GitHub; nada a fazer."
             exit 0
           fi
           echo "::add-mask::$TASTY_ACCOUNT"
@@ -53,7 +56,7 @@ jobs:
           if git fetch -q --depth 1 origin site-dados; then git checkout -q -b site-dados FETCH_HEAD; else git checkout -q --orphan site-dados; fi
           cd ..
           for f in ibov_hist.json cdi_hist.json; do if [ -f "sd/cache/$f" ]; then cp "sd/cache/$f" "$J/"; fi; done
-          cp scripts/journal-rebuild.py "$J/"
+          printf '%s\n' "$JOURNAL_REBUILD_PY" > "$J/journal-rebuild.py"   # regra do journal, só na pasta temporária
           export JOURNAL_REBUILD="$J/journal-rebuild.py" PYTHONIOENCODING=utf-8
 
           # mesmos geradores do PC; no registro só a última linha de cada um (resumo em %, ou o erro)
