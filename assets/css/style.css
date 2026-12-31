@@ -213,7 +213,8 @@ a:hover { color: var(--focus); }
 .perf-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
 @media (min-width: 860px) { .perf-grid { grid-template-columns: 1fr 2fr; } }
 .perf-months { border-color: var(--accent-line); }
-.perf-ytd { display: flex; flex-direction: column; justify-content: center; }
+.perf-ytd { display: flex; flex-direction: column; justify-content: flex-start; }   /* SITE-030: sem vazio no topo */
+.perf-ytd .perf-meta { margin-top: auto; }
 .perf-kicker { margin: 0 0 .75rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-soft); }
 .card .perf-big { margin: 0 0 .75rem; font-size: clamp(2.6rem, 6vw, 3.6rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
 .card .perf-sub { margin: .25rem 0 0; font-size: .85rem; color: var(--text-muted); }
@@ -685,3 +686,10 @@ a:hover { color: var(--focus); }
 
 /* SITE-025: versão do site no rodapé */
 .footer-version { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .04em; color: var(--text-dim); opacity: .8; }
+
+/* SITE-030: Farol com "ver mais" */
+.farol > h3 { margin-top: 1.5rem; }
+.fa-mais { margin-top: 1rem; border-top: 1px solid var(--border-subtle); }
+.fa-mais > summary { padding: .85rem 0 .2rem; cursor: pointer; color: var(--gold-soft); font-weight: 600; font-size: .95rem; }   /* mesmo triângulo do "Ver em tabela" do gráfico */
+.fa-mais > summary:hover { color: var(--gold); }
+.fa-mais > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
