@@ -109,7 +109,7 @@
         var tip = margM
           ? MONTHS[lang()][mi] + " " + m.month.slice(0, 4) + ": " + tr("perf.onMarginShort") + " " + fmtPct(v) + " · " + (m.n ? m.n + " " + tr(m.n === 1 ? "rescal.trade" : "rescal.trades") : tr("perf.noTrades")) + (num(m.conta) !== null ? " · " + tr("perf.accStat") + " " + fmtPct(m.conta) : "")
           : MONTHS[lang()][mi] + " " + m.month.slice(0, 4) + ": " + tr("perf.acc") + " " + fmtPct(v) + " · S&P 500 " + fmtPct(m.spy);
-        return '<div class="perf-bar-col" title="' + esc(tip) + '">' +
+        return '<div class="perf-bar-col" title="' + esc(tip) + '" role="button" tabindex="0" aria-pressed="false">' +
           '<span class="perf-bar-val ' + cls + '">' + (vazio ? "—" : fmtPct(v)) + "</span>" +
           '<div class="perf-bar-track"><div class="perf-bar ' + cls + '" style="height:' + h + '%"></div></div>' +
           '<span class="perf-bar-label">' + MONTHS[lang()][mi] + (m.month === partialM ? "*" : "") + "</span></div>";
@@ -163,6 +163,7 @@
         "</div>" +
         '<div id="bench-root" class="bench"></div>' +
         (bars ? '<div class="card perf-months"><p class="perf-kicker">' + esc(tr(margM ? "perf.monthlyMargin" : "perf.monthly")) + "</p>" +
+          '<p id="perf-month-pick" class="perf-month-pick" hidden aria-live="polite"></p>' +
           '<div class="perf-bars">' + bars + "</div>" +
           (foot.length ? '<p class="perf-foot">' + esc(foot.join("   ·   ")) + "</p>" : "") +
         "</div>" : "") +
@@ -184,4 +185,21 @@
   fetch("data/benchmark.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) { bench = j; }).catch(function () { benchFailed = true; }).then(done);
+})();
+
+// SITE-034 (31/12/2026): no celular os percentuais das barras são pequenos; tocar numa barra mostra o mês em tamanho grande.
+(function () {
+  function mostra(col) {
+    var pick = document.getElementById("perf-month-pick"); if (!pick || !col) return;
+    var v = col.querySelector(".perf-bar-val"), l = col.querySelector(".perf-bar-label");
+    pick.textContent = (l ? l.textContent : "") + ": " + (v ? v.textContent : "");
+    pick.className = "perf-month-pick " + (v && v.classList.contains("neg") ? "neg" : v && v.classList.contains("pos") ? "pos" : "");
+    pick.hidden = false;
+    document.querySelectorAll(".perf-bar-col[aria-pressed]").forEach(function (c) { c.setAttribute("aria-pressed", c === col ? "true" : "false"); });
+  }
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".perf-bar-col"); if (c) mostra(c); });
+  document.addEventListener("keydown", function (e) {
+    var c = e.target.closest && e.target.closest(".perf-bar-col");
+    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); mostra(c); }
+  });
 })();
