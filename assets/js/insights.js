@@ -336,7 +336,13 @@
   };
 
   function figure(a, cls) {
-    if (a.cover) { var L = lang(); return '<figure class="' + cls + ' ins-cover"><img src="' + a.cover.src + '" alt="' + a.cover.alt[L] + '" width="1200" height="630" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></figure>'; }
+    // SITE-034: a capa carrega a versão leve (800 px, WebP); se ela faltar, volta para a original e só some se a original também faltar
+    if (a.cover) {
+      var L = lang(), src = a.cover.src, leve = src.replace(/\.jpg$/, "-800.webp"), tam = cls === "ins-thumb" ? "(max-width: 700px) 92vw, 480px" : "(max-width: 760px) 100vw, 720px";
+      var erro = "if(this.dataset.orig){this.parentNode.style.display='none'}else{this.dataset.orig=1;this.removeAttribute('srcset');this.src='" + src + "'}";
+      return '<figure class="' + cls + ' ins-cover"><img src="' + src + '"' + (leve !== src ? ' srcset="' + leve + ' 800w, ' + src + ' 1200w" sizes="' + tam + '"' : "") +
+        ' alt="' + a.cover.alt[L] + '" width="1200" height="630" loading="lazy" decoding="async" onerror="' + erro + '"></figure>';
+    }
     var f = FIGS[a.id]; return f ? '<figure class="' + cls + '">' + f(lang()) + "</figure>" : "";
   }
   function lang() { return (document.documentElement.lang || "pt").indexOf("pt") === 0 ? "pt" : "en"; }
