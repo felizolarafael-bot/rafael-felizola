@@ -1,0 +1,46 @@
+# TEMPORARIO: testa fontes oficiais para INDPRO, M2 e seguro-desemprego. Nao grava nada.
+name: Sonda fontes 2
+on:
+  push:
+    branches: [felizolarafael-bot-patch-24]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, zipfile, io
+          UA={"User-Agent":"Mozilla/5.0 (my-site-farol)"}
+          def get(u, data=None):
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,data=data,headers=UA),timeout=40); b=r.read()
+                  print("OK", r.status, len(b), u[:110]); return b
+              except Exception as e:
+                  print("FALHA", type(e).__name__, str(e)[:80], u[:110])
+          b=get("https://www.federalreserve.gov/releases/g17/ipdisk/ip_sa.txt")
+          if b: print(b[:300]); print([l for l in b.decode("latin1").splitlines() if l.startswith("B50001")][-3:])
+          for rel in ("G17","H6"):
+              b=get(f"https://www.federalreserve.gov/datadownload/Output.aspx?rel={rel}&filetype=zip")
+              if b:
+                  try:
+                      z=zipfile.ZipFile(io.BytesIO(b)); print(rel, [(i.filename,i.file_size) for i in z.infolist()])
+                      x=z.read([n for n in z.namelist() if n.endswith("_data.xml")][0]).decode("utf-8","replace")
+                      k="IP.B50001.S" if rel=="G17" else "M2."
+                      i=x.find(k); print(rel, x[max(0,i-300):i+600])
+                  except Exception as e: print("zip?", e, b[:200])
+          b=get("https://www.federalreserve.gov/releases/h6/current/default.htm")
+          if b: s=b.decode("utf-8","replace"); i=s.find("M2"); print(s[i:i+400])
+          b=get("https://oui.doleta.gov/unemploy/csv/ar539.csv")
+          if b: print(b[:300]); print(b[-300:])
+          b=get("https://oui.doleta.gov/unemploy/claims.asp")
+          if b: print(b[:1500].decode("latin1"))
+          d=urllib.parse.urlencode({"level":"nat","strt_yr":"2025","end_yr":"2026","submit":"Submit","xml":"y"}).encode()
+          b=get("https://oui.doleta.gov/unemploy/wkclaims/report.asp", d)
+          if b: print(b[:1500].decode("latin1"))
+          get("https://www.dol.gov/ui/data.pdf")
+          b=get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2026-10-01")
+          if b: print(b[-200:])
+          PY
