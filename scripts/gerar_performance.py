@@ -97,7 +97,7 @@ def baixar(journal):
     tx = api.paginado(f"/accounts/{CONTA}/transactions", {"sort": "Asc"}, 2000)
     hoje = dt.datetime.now(FUSO).date()
     snaps = api.paginado(f"/accounts/{CONTA}/balance-snapshots",
-                         {"time-of-day": "EOD", "start-date": f"{hoje.year}-01-01", "end-date": hoje.isoformat()}, 500)
+                         {"time-of-day": "EOD", "start-date": f"{hoje.year - 1}-01-01", "end-date": hoje.isoformat()}, 500)   # SITE-035: também o ano anterior (virada)
     if not tx:
         raise RuntimeError("a API não devolveu transações")
     if not snaps:
@@ -133,6 +133,23 @@ def trades_fechados(journal):
     return json.loads(texto)["pos"]
 
 
+# SITE-035 (31/12/2026): na virada, o site segue no ano anterior até o ano novo ter pelo menos 2 fechamentos diários
+# (o benchmark precisa de 2 pontos; antes disso, o ano novo ainda não tem o que mostrar). Mesma regra nos três geradores.
+MIN_DIAS_ANO_NOVO = 2
+
+
+def ano_dos_dados(datas):
+    """Ano que o site mostra, a partir das datas de fim de dia (AAAA-MM-DD) disponíveis."""
+    datas = sorted(d for d in datas if d)
+    if not datas:
+        return None
+    ano = datas[-1][:4]
+    anterior = str(int(ano) - 1)
+    if sum(1 for d in datas if d[:4] == ano) < MIN_DIAS_ANO_NOVO and any(d[:4] == anterior for d in datas):
+        return anterior
+    return ano
+
+
 def ultimo_dia_util(ano, mes):
     d = dt.date(ano, mes, calendar.monthrange(ano, mes)[1])
     while d.weekday() >= 5:
@@ -155,8 +172,8 @@ def gerar(journal):
             margem[d] = float(s["maintenance-requirement"])
     if not margem:
         raise RuntimeError("sem maintenance-requirement EOD no margem_eod.json")
-    fim = max(margem)
-    ano = fim[:4]
+    ano = ano_dos_dados(margem)
+    fim = max(d for d in margem if d[:4] == ano)
     ini = f"{ano}-01-01"
     pos = [p for p in trades_fechados(journal) if ini <= p["fechamento"] <= fim]
 
