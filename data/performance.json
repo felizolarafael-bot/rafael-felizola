@@ -3,14 +3,14 @@
  "scope": "Resultado dos trades fechados em 2026, do início do ano até o último pregão. Só porcentagens. Depósitos e saques não entram. Nenhum valor em dólar, saldo ou tamanho de posição.",
  "period": {
   "start": "2026-01-01",
-  "end": "2026-12-30",
-  "margin_data_through": "2026-12-30"
+  "end": "2026-12-31",
+  "margin_data_through": "2026-12-31"
  },
- "ytd_return_on_margin_pct": 127.2,
- "ytd_closed_trades": 206,
- "ytd_win_rate_pct": 59.71,
- "ytd_kelly_pct": 27.31,
- "ytd_payoff": 1.243,
+ "ytd_return_on_margin_pct": 119.85,
+ "ytd_closed_trades": 207,
+ "ytd_win_rate_pct": 59.42,
+ "ytd_kelly_pct": 25.68,
+ "ytd_payoff": 1.203,
  "method": {
   "name": "P&L fechado sobre margem utilizada",
   "numerator": "Soma do P&L líquido dos trades fechados no período, pela data de fechamento, já com comissões e taxas. Calculado pelo TT Journal (1 trade = ciclo completo no ativo; cada rolagem fecha um trade e abre outro) a partir das transações oficiais da conta.",
@@ -79,8 +79,8 @@
   },
   {
    "month": "2026-12",
-   "return_on_margin_pct": 12.04,
-   "closed_trades": 22
+   "return_on_margin_pct": 7.8,
+   "closed_trades": 23
   }
  ],
  "daily": [
@@ -496,7 +496,7 @@
   },
   {
    "date": "2026-12-07",
-   "return_on_margin_pct": 2.43,
+   "return_on_margin_pct": 2.42,
    "closed_trades": 1
   },
   {
@@ -531,27 +531,31 @@
   },
   {
    "date": "2026-12-16",
-   "return_on_margin_pct": 16.69,
+   "return_on_margin_pct": 16.64,
    "closed_trades": 6
   },
   {
    "date": "2026-12-17",
-   "return_on_margin_pct": -3.37,
+   "return_on_margin_pct": -3.36,
    "closed_trades": 3
   },
   {
    "date": "2026-12-29",
-   "return_on_margin_pct": -4.82,
+   "return_on_margin_pct": -4.8,
+   "closed_trades": 1
+  },
+  {
+   "date": "2026-12-31",
+   "return_on_margin_pct": -4.21,
    "closed_trades": 1
   }
  ],
  "notes": [
-  "Dezembro está parcial.",
   "Win rate = trades fechados com P&L positivo ÷ total de trades fechados.",
   "Resultados passados não garantem resultados futuros."
  ],
  "closed_trades": null,
  "closed_trades_note": "Lista de operações não incluída; o site mostra só o rendimento do ano.",
- "last_updated": "2026-12-31T22:30:04-03:00",
+ "last_updated": "2026-12-31T23:30:03-03:00",
  "timezone": "America/Fortaleza"
 }
