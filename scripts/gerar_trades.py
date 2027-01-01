@@ -71,6 +71,18 @@ def premio_abertura(journal, pos):
     return res
 
 
+def ano_do_site(site, fechamentos):
+    """SITE-035: o ano das operações é o mesmo dos Rendimentos (data/performance.json); sem ele, o do último fechamento."""
+    try:
+        with open(os.path.join(site, "data", "performance.json"), encoding="utf-8") as fh:
+            fim = (json.load(fh).get("period") or {}).get("end")
+        if fim:
+            return fim[:4]
+    except (OSError, ValueError):
+        pass
+    return max(fechamentos)[:4]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--journal", default=JOURNAL)
@@ -78,9 +90,9 @@ def main():
     a = ap.parse_args()
     try:
         pos = trades_fechados(a.journal)
-        fim = max(p["fechamento"] for p in pos)
-        ano = fim[:4]
+        ano = ano_do_site(a.site, [p["fechamento"] for p in pos])
         pos = [p for p in pos if p["fechamento"].startswith(ano)]
+        fim = max((p["fechamento"] for p in pos), default=None)   # último fechamento do ano (None no começo do ano novo)
         pos.sort(key=lambda p: (p["fechamento"], p.get("closed_at", "")), reverse=True)
         pcts = premio_abertura(a.journal, pos)
         itens = [{"closed": p["fechamento"], "opened": p["abertura"], "asset": p["ativo"], "kind": p["tipo"],

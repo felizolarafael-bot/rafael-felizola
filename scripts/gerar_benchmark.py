@@ -340,9 +340,22 @@ def curva_spy(journal, d0, dias):
 
 
 # ---------------------------------------------------------------- arquivo do site
+def minimo_de_dias(dias_da_conta):
+    """SITE-035: no meio do ano exige 20 dias em comum com o SPY; no começo do ano, os que existem (no mínimo 2)."""
+    return max(2, min(20, dias_da_conta - 1))
+
+
+def ano_do_benchmark(journal):
+    """SITE-035: o mesmo ano dos Rendimentos (gp.ano_dos_dados sobre os fechamentos diários da conta)."""
+    with open(os.path.join(journal, "margem_eod.json"), encoding="utf-8") as fh:
+        snaps = json.load(fh)["items"]
+    datas = [s.get("snapshot-date", "") for s in snaps if s.get("time-of-day") == "EOD" and s.get("net-liquidating-value") not in (None, "")]
+    ano = gp.ano_dos_dados(datas)
+    return int(ano) if ano else dt.datetime.now(gp.FUSO).year
+
+
 def gerar(journal, api=None):
-    hoje = dt.datetime.now(gp.FUSO).date()
-    conta, nfluxos = curva_conta(journal, hoje.year, api)
+    conta, nfluxos = curva_conta(journal, ano_do_benchmark(journal), api)
     d0 = conta[0][0]
     spy, fim_spy = curva_spy(journal, d0, [d for d, _ in conta])
     serie = [{"date": d, "account_pct": round(c, 2), "spy_pct": round(spy[d], 2)} for d, c in conta if d in spy]
@@ -354,7 +367,7 @@ def gerar(journal, api=None):
     if cdi:
         for p in serie:
             p["cdi_pct"] = round(cdi[p["date"]], 2)
-    if len(serie) < 20:
+    if len(serie) < minimo_de_dias(len(conta)):
         raise RuntimeError("poucos dias em comum entre a conta e o SPY")
     for p in serie:
         if not all(math.isfinite(p[k]) for k in ("account_pct", "spy_pct", "ibov_pct", "cdi_pct") if k in p):
@@ -435,11 +448,11 @@ def main():
         if api:
             baixar_spy(a.journal, api)
             try:
-                baixar_ibov(a.journal, dt.datetime.now(gp.FUSO).year)
+                baixar_ibov(a.journal, ano_do_benchmark(a.journal))
             except Exception as e:   # sem Ibovespa novo, usa o arquivo salvo; não derruba o SPY nem a conta
                 registrar(f"AVISO  Ibovespa não baixou ({type(e).__name__}: {e}); usando o arquivo salvo, se houver")
             try:
-                baixar_cdi(a.journal, dt.datetime.now(gp.FUSO).year)
+                baixar_cdi(a.journal, ano_do_benchmark(a.journal))
             except Exception as e:   # sem CDI novo, usa o arquivo salvo; não derruba o resto
                 registrar(f"AVISO  CDI não baixou ({type(e).__name__}: {e}); usando o arquivo salvo, se houver")
         d = gerar(a.journal, api)
