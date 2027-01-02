@@ -8,7 +8,7 @@ Este repositório é a **fonte oficial** do site (decisão do Rafael, 08/12/2026
 
 1. Toda mudança entra por **pull request**, nunca direto no `main`. O ramo se chama `grok/<assunto>` ou `claude/<assunto>`, e o título do PR é "SITE-NNN — assunto".
 2. A **conferência automática** (`.github/workflows/conferencia.yml`) roda sozinha em todo PR:
-   - os dados de `data/` não podem ter dinheiro, conta nem posição;
+   - os dados de `data/` e do Mercúrio (`m/b5197432b58d/data/`) não podem ter dinheiro, conta, strike nem posição;
    - os testes precisam passar;
    - a página não pode ter erro, texto sem tradução nem link quebrado;
    - os prints em 1280 e 390 px, PT e EN, ficam anexados ao PR.
@@ -41,6 +41,7 @@ data/*.json                 só porcentagens e contagens (gerados pelos scripts)
 m/b5197432b58d/             Mercúrio (painel de GEX), gravado pela rodada do GEX
 scripts/gerar_performance.py, gerar_trades.py, gerar_benchmark.py   geram os JSON de data/ (conta e credenciais só por variável de ambiente)
 scripts/validate_data.py, validate_performance.py                    conferem os JSON antes de publicar
+scripts/sanitizar_mercurio.py                                       tira dólar, saldo, crédito, margem e strike do painel Mercúrio
 tools/journal-rebuild.py    cópia da regra de contagem de trades do TT Journal (JOURNAL_ROLAGEM=1: cada rolagem é um trade novo)
 tools/prints.py             prints do site para a conferência
 tests/                      testes (dados fictícios; nunca dados reais da corretora)
@@ -69,7 +70,7 @@ Se o arquivo não carregar, a seção mostra "Dados indisponíveis no momento" (
 
 - **Site no ar:** GitHub Pages, a partir do ramo `main` (raiz). Endereço: https://felizolarafael-bot.github.io/rafael-felizola/
 - **Números (`data/*.json`):** hoje gerados pelo PC do Rafael (tarefa "TT Rendimentos Site Manha", 23:30 e 07:30 de Fortaleza, dias úteis). Na etapa 4, passam ao GitHub Actions, com uma semana rodando em paralelo para conferência.
-- **Mercúrio (`m/`):** gravado pela rodada do GEX (projeto GEX - Mercúrio).
+- **Mercúrio (`m/`):** gravado pela rodada do GEX (projeto GEX - Mercúrio). O JSON e a página públicos ficam só em porcentagem: depois do `publicar_gex.ps1`, rode `python scripts/sanitizar_mercurio.py` antes de enviar. Sem isso o painel volta a trazer saldo, P&L em dólar, crédito, margem e strike.
 
 ## Pendente (plano de 08/12/2026)
 

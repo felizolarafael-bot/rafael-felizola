@@ -27,6 +27,8 @@ jobs:
 
       - name: 1. Dados sem dinheiro, conta ou posicao
         run: python scripts/validate_data.py data
+      - name: 1b. Mercurio so em porcentagem
+        run: python scripts/sanitizar_mercurio.py --check
 
       - name: 2. Testes (dados ficticios, soma dos dias do calendario, extratos velados)
         run: python -m pytest -q tests

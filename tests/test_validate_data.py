@@ -38,3 +38,30 @@ def test_barra_numero_de_conta(tmp_path):
 def test_dados_publicados_passam():
     r = subprocess.run([sys.executable, VAL, os.path.join(RAIZ, "data")], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stdout
+
+
+def test_sanitizar_mercurio_tira_dolar_e_strike():
+    sys.path.insert(0, os.path.join(RAIZ, "scripts"))
+    import sanitizar_mercurio as sm
+    bruto = {
+        "SPY": {"spot": 100.0, "lv0": [[105, "res", "GEX +", "", {"otm": 90, "pr": 1.2}]]},
+        "meta": {
+            "stamp": "Dados tastytrade · SPY 100,00",
+            "placar": {
+                "conta": {"inicial": 100000, "atual": 100430, "realizado": 430, "em_aberto": 0, "retorno_pct": 0.43, "dd_pct": -1.0,
+                          "curva": [{"data": "2026-11-12", "capital": 100000}, {"data": "2026-11-13", "capital": 100430}]},
+                "abertas": [{"symbol": "SPY", "spot": 100, "credito": 200, "margem": 1000, "pl": -50,
+                             "pernas": [{"lado": "put", "strike": 95, "opcao": "SPY   270219P00095000"}]}],
+                "metricas": {},
+                "extras": {"mensal": [{"mes": "2026-11", "n": 1, "resultado": -50, "ret_pct": -0.05, "acerto_pct": 0}]},
+            },
+        },
+    }
+    limpo = sm.sanitizar_dados(bruto)
+    assert sm.problemas_em(limpo) == []
+    assert "spot" not in limpo["SPY"]
+    assert limpo["SPY"]["lv0"][0][0] == 5.0
+    assert limpo["meta"]["placar"]["conta"]["retorno_pct"] == 0.43
+    assert '"credito"' not in json.dumps(limpo)
+    assert '"strike"' not in json.dumps(limpo)
+    assert limpo["meta"]["placar"]["abertas"][0]["ret_margem_pct"] == -5.0
